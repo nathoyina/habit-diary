@@ -46,6 +46,7 @@ export interface Habit {
   title: string
   weeklyTarget: number
   why: string
+  emoji?: string
   measurement?: SideMeasurement
   createdAt: number
 }
@@ -98,6 +99,7 @@ export interface HabitDraft {
   title: string
   weeklyTarget: number
   why: string
+  emoji: string
   measurementLabel: string
   measurementUnit: string
   measurementTarget: string

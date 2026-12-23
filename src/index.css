@@ -68,7 +68,7 @@ button:disabled {
   cursor: not-allowed;
 }
 
-button:not(:disabled):not(.mood-option):not(.starter-chip):not(.heat-cell):not(.habit-box):active,
+button:not(:disabled):not(.mood-option):not(.starter-chip):not(.heat-cell):not(.habit-box):not(.emoji-option):active,
 .file-label:active,
 .diary-card:active,
 .nav-link:active,
@@ -94,7 +94,7 @@ button,
   touch-action: manipulation;
 }
 
-button:not(.mood-option):not(.starter-chip):not(.habit-box),
+button:not(.mood-option):not(.starter-chip):not(.habit-box):not(.emoji-option),
 .file-label,
 .diary-card,
 .nav-link,
@@ -108,7 +108,7 @@ button:not(.mood-option):not(.starter-chip):not(.habit-box),
 }
 
 @media (hover: hover) {
-  button:not(:disabled):not(.reflect-toggle):not(.text-button):not(.scrim):not(.photo-open):not(.mood-option):not(.starter-chip):not(.heat-cell):not(.habit-box):hover,
+  button:not(:disabled):not(.reflect-toggle):not(.text-button):not(.scrim):not(.photo-open):not(.mood-option):not(.starter-chip):not(.heat-cell):not(.habit-box):not(.emoji-option):hover,
   .file-label:hover {
     transform: translateY(-2px);
   }
@@ -686,6 +686,46 @@ button.habit-box:hover {
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
+}
+
+.emoji-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.emoji-picker-label {
+  font-weight: 700;
+}
+
+.emoji-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.emoji-option,
+button.emoji-option {
+  width: 2.45rem;
+  height: 2.45rem;
+  min-width: 2.45rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: #fff;
+  color: var(--ink);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.emoji-option.on,
+button.emoji-option.on {
+  background: var(--sage-soft);
+  border-color: var(--sage);
+}
+
+button.emoji-option:hover {
+  transform: none;
 }
 
 .habit-card details {

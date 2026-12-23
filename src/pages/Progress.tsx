@@ -3,7 +3,7 @@ import { BrandIcon } from '../components/BrandIcons'
 import { RiseItem, Stagger } from '../components/Rise'
 import { WeekHeatmap } from '../components/WeekHeatmap'
 import { useDiary } from '../context/DiaryContext'
-import { habitEmoji } from '../lib/habitEmoji'
+import { habitEmojiFor } from '../lib/habitEmoji'
 import { springs } from '../lib/motion'
 import { getWeekId } from '../lib/week'
 
@@ -64,7 +64,7 @@ export function Progress() {
                 />
               ) : null}
               <span className="habit-emoji" aria-hidden="true">
-                {habitEmoji(habit.title)}
+                {habitEmojiFor(habit)}
               </span>
               <h3 className="habit-box-title">{habit.title}</h3>
             </article>

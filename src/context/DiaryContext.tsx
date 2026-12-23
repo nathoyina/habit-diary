@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import { db, loadSnapshot } from '../lib/db'
+import { habitEmojiFor } from '../lib/habitEmoji'
 import { createId } from '../lib/ids'
 import { fileToDiaryBlob } from '../lib/images'
 import { getWeekId } from '../lib/week'
@@ -44,17 +45,20 @@ interface DiaryState {
 
 const DiaryContext = createContext<DiaryState | null>(null)
 
-function draftsToHabits(drafts: HabitDraft[]): Habit[] {
+function draftsToHabits(drafts: HabitDraft[], existing: Habit[] = []): Habit[] {
   const now = Date.now()
+  const previous = new Map(existing.map((habit) => [habit.id, habit]))
   return drafts.map((draft, index) => {
     const measurementLabel = draft.measurementLabel.trim()
     const measurementUnit = draft.measurementUnit.trim()
     const measurementTarget = draft.measurementTarget.trim()
+    const title = draft.title.trim()
     return {
       id: draft.id,
-      title: draft.title.trim(),
+      title,
       weeklyTarget: Math.max(1, Math.min(7, draft.weeklyTarget || 1)),
       why: draft.why.trim(),
+      emoji: habitEmojiFor({ title, emoji: draft.emoji }),
       measurement:
         measurementLabel || measurementUnit
           ? {
@@ -63,7 +67,7 @@ function draftsToHabits(drafts: HabitDraft[]): Habit[] {
               target: measurementTarget || undefined,
             }
           : undefined,
-      createdAt: now + index,
+      createdAt: previous.get(draft.id)?.createdAt ?? now + index,
     }
   })
 }
@@ -162,7 +166,8 @@ export function DiaryProvider({ children }: { children: ReactNode }) {
 
   const saveHabits = useCallback(
     async (drafts: HabitDraft[]) => {
-      const next = draftsToHabits(drafts)
+      const existing = await db.habits.toArray()
+      const next = draftsToHabits(drafts, existing)
       await db.transaction('rw', db.habits, async () => {
         await db.habits.clear()
         await db.habits.bulkAdd(next)

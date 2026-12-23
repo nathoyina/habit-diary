@@ -126,6 +126,22 @@ export async function showReflectionNotification(): Promise<boolean> {
   return true
 }
 
+export async function persistReminder(
+  draft: ReminderSettings,
+  saveReminder: (reminder: ReminderSettings) => Promise<void>,
+): Promise<NotificationPermission | 'unsupported'> {
+  await registerReminderWorker()
+  if (!draft.enabled) {
+    await saveReminder(draft)
+    return notificationsSupported() ? Notification.permission : 'unsupported'
+  }
+
+  const permission = await requestReminderPermission()
+  await saveReminder({ ...draft, enabled: true })
+  if (permission === 'granted') await scheduleBrowserReminder(draft)
+  return permission
+}
+
 export async function scheduleBrowserReminder(
   settings: ReminderSettings,
 ): Promise<void> {

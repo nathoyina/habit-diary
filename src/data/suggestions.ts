@@ -2,10 +2,12 @@ import type {
   AgeRange,
   Career,
   FamilyStatus,
+  Habit,
   HabitDraft,
   Profile,
 } from '../types'
 import { SUGGESTED_HABITS } from '../types'
+import { habitEmoji } from '../lib/habitEmoji'
 import { createId } from '../lib/ids'
 
 export interface TextSuggestion {
@@ -360,6 +362,7 @@ export function suggestionToDraft(suggestion: HabitSuggestion): HabitDraft {
     title: suggestion.title,
     weeklyTarget: suggestion.weeklyTarget,
     why: suggestion.why,
+    emoji: habitEmoji(suggestion.title),
     measurementLabel: suggestion.measurementLabel ?? '',
     measurementUnit: suggestion.measurementUnit ?? '',
     measurementTarget: suggestion.measurementTarget ?? '',
@@ -372,9 +375,23 @@ export function emptyDraft(): HabitDraft {
     title: '',
     weeklyTarget: 2,
     why: '',
+    emoji: '⭐',
     measurementLabel: '',
     measurementUnit: '',
     measurementTarget: '',
+  }
+}
+
+export function habitToDraft(habit: Habit): HabitDraft {
+  return {
+    id: habit.id,
+    title: habit.title,
+    weeklyTarget: habit.weeklyTarget,
+    why: habit.why,
+    emoji: habit.emoji?.trim() || habitEmoji(habit.title),
+    measurementLabel: habit.measurement?.label ?? '',
+    measurementUnit: habit.measurement?.unit ?? '',
+    measurementTarget: habit.measurement?.target ?? '',
   }
 }
 

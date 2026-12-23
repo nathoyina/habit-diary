@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { useDiary } from '../context/DiaryContext'
-import { habitEmoji } from '../lib/habitEmoji'
+import { habitEmojiFor } from '../lib/habitEmoji'
 import { springs } from '../lib/motion'
 import { formatWeekRange } from '../lib/week'
 import type { Habit, WeekMood, WeeklyEntry } from '../types'
@@ -131,7 +131,7 @@ export function WeekForm({ week, habits, readOnly = false }: WeekFormProps) {
             const log = draft.habitProgress[habit.id] ?? { count: null }
             const count = log.count ?? 0
             const reached = log.count != null && log.count >= habit.weeklyTarget
-            const emoji = habitEmoji(habit.title)
+            const emoji = habitEmojiFor(habit)
             return (
               <motion.button
                 key={habit.id}

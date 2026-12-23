@@ -5,33 +5,55 @@ import {
   downloadCalendarReminder,
   nextReminderAt,
   notificationsSupported,
+  persistReminder,
   registerReminderWorker,
   reminderFromMeta,
   requestReminderPermission,
-  scheduleBrowserReminder,
   showReflectionNotification,
   WEEKDAYS,
 } from '../lib/reminders'
 import type { ReminderSettings as ReminderSettingsType, Weekday } from '../types'
 
-export function ReminderSettings() {
+interface ReminderSettingsProps {
+  value?: ReminderSettingsType
+  onChange?: (next: ReminderSettingsType) => void
+  hideSave?: boolean
+}
+
+export function ReminderSettings({
+  value,
+  onChange,
+  hideSave = false,
+}: ReminderSettingsProps) {
   const { meta, saveReminder } = useDiary()
   const saved = reminderFromMeta(meta.reminder)
-  const [enabled, setEnabled] = useState(saved.enabled)
-  const [weekday, setWeekday] = useState<Weekday>(saved.weekday)
-  const [time, setTime] = useState(saved.time)
+  const [enabledState, setEnabledState] = useState(saved.enabled)
+  const [weekdayState, setWeekdayState] = useState<Weekday>(saved.weekday)
+  const [timeState, setTimeState] = useState(saved.time)
   const [status, setStatus] = useState('')
   const [saving, setSaving] = useState(false)
+
+  const enabled = value?.enabled ?? enabledState
+  const weekday = value?.weekday ?? weekdayState
+  const time = value?.time ?? timeState
 
   const draft: ReminderSettingsType = useMemo(
     () => ({
       enabled,
       weekday,
       time,
-      lastFiredKey: saved.lastFiredKey,
+      lastFiredKey: value?.lastFiredKey ?? saved.lastFiredKey,
     }),
-    [enabled, weekday, time, saved.lastFiredKey],
+    [enabled, weekday, time, saved.lastFiredKey, value?.lastFiredKey],
   )
+
+  function update(patch: Partial<ReminderSettingsType>) {
+    const next = { ...draft, ...patch }
+    if (onChange) onChange(next)
+    if (patch.enabled != null) setEnabledState(patch.enabled)
+    if (patch.weekday != null) setWeekdayState(patch.weekday)
+    if (patch.time != null) setTimeState(patch.time)
+  }
 
   const nextLabel = enabled
     ? nextReminderAt(draft).toLocaleString(undefined, {
@@ -45,20 +67,14 @@ export function ReminderSettings() {
     setSaving(true)
     setStatus('')
     try {
-      await registerReminderWorker()
-      if (enabled) {
-        const permission = await requestReminderPermission()
-        if (permission !== 'granted') {
-          await saveReminder({ ...draft, enabled: true })
-          setStatus(
-            'Reminder saved. This browser blocked notifications, so use the calendar file if you still want an alert.',
-          )
-          return
-        }
+      const permission = await persistReminder(draft, saveReminder)
+      if (draft.enabled && permission !== 'granted') {
+        setStatus(
+          'Reminder saved. This browser blocked notifications, so use the calendar file if you still want an alert.',
+        )
+        return
       }
-      await saveReminder(draft)
-      if (enabled) await scheduleBrowserReminder(draft)
-      setStatus(enabled ? 'Reminder saved on this device.' : 'Reminder turned off.')
+      setStatus(draft.enabled ? 'Reminder saved on this device.' : 'Reminder turned off.')
     } finally {
       setSaving(false)
     }
@@ -91,7 +107,7 @@ export function ReminderSettings() {
         <input
           type="checkbox"
           checked={enabled}
-          onChange={(event) => setEnabled(event.target.checked)}
+          onChange={(event) => update({ enabled: event.target.checked })}
         />
         Remind me to reflect
       </label>
@@ -103,8 +119,10 @@ export function ReminderSettings() {
           label: day.short,
         }))}
         value={String(weekday)}
-        onChange={(value) =>
-          setWeekday(Number(Array.isArray(value) ? value[0] : value) as Weekday)
+        onChange={(next) =>
+          update({
+            weekday: Number(Array.isArray(next) ? next[0] : next) as Weekday,
+          })
         }
       />
 
@@ -113,7 +131,7 @@ export function ReminderSettings() {
         <input
           type="time"
           value={time}
-          onChange={(event) => setTime(event.target.value)}
+          onChange={(event) => update({ time: event.target.value })}
         />
       </label>
 
@@ -126,9 +144,11 @@ export function ReminderSettings() {
       ) : null}
 
       <div className="row-actions wrap">
-        <button type="button" disabled={saving} onClick={() => void onSave()}>
-          {saving ? 'Saving…' : 'Save reminder'}
-        </button>
+        {hideSave ? null : (
+          <button type="button" disabled={saving} onClick={() => void onSave()}>
+            {saving ? 'Saving…' : 'Save reminder'}
+          </button>
+        )}
         <button type="button" className="secondary" onClick={() => void onTest()}>
           Send a test
         </button>

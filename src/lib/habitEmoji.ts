@@ -14,7 +14,40 @@ const RULES: Array<[RegExp, string]> = [
   [/study|skill|learn|work block|focus/i, '📚'],
 ]
 
+export const HABIT_EMOJI_CHOICES = [
+  '🍳',
+  '🍽️',
+  '💪',
+  '🚶',
+  '🏋️',
+  '📖',
+  '✍️',
+  '🌙',
+  '🍵',
+  '🌳',
+  '🎵',
+  '🎨',
+  '📚',
+  '🧘',
+  '💧',
+  '🧹',
+  '🛒',
+  '💬',
+  '❤️',
+  '⭐',
+] as const
+
 export function habitEmoji(title: string): string {
   const match = RULES.find(([pattern]) => pattern.test(title))
   return match?.[1] ?? '⭐'
+}
+
+export function habitEmojiFor(habit: { title: string; emoji?: string }): string {
+  return habit.emoji?.trim() || habitEmoji(habit.title)
+}
+
+export function firstEmoji(value: string): string {
+  const trimmed = value.trim()
+  if (!trimmed) return ''
+  return [...trimmed][0] ?? ''
 }

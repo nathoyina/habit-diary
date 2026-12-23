@@ -1,3 +1,5 @@
+import { EmojiPicker } from './EmojiPicker'
+import { habitEmoji } from '../lib/habitEmoji'
 import { looksLikeOutcome, outcomeNudge } from '../lib/outcome'
 import type { HabitDraft } from '../types'
 import { MAX_HABITS } from '../types'
@@ -42,10 +44,24 @@ export function HabitEditor({ habits, onChange }: HabitEditorProps) {
               Weekly habit
               <input
                 value={habit.title}
-                onChange={(event) => update(habit.id, { title: event.target.value })}
+                onChange={(event) => {
+                  const title = event.target.value
+                  const suggested = habitEmoji(habit.title)
+                  update(habit.id, {
+                    title,
+                    emoji:
+                      !habit.emoji || habit.emoji === suggested
+                        ? habitEmoji(title)
+                        : habit.emoji,
+                  })
+                }}
                 placeholder="Exercise twice a week"
               />
             </label>
+            <EmojiPicker
+              value={habit.emoji || habitEmoji(habit.title)}
+              onChange={(emoji) => update(habit.id, { emoji })}
+            />
             {outcome ? (
               <div className="nudge" role="status">
                 <p>{outcomeNudge(habit.title)}</p>

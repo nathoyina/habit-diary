@@ -7,7 +7,10 @@ import { ChipGroup } from '../components/ChipGroup'
 import { HabitEditor } from '../components/HabitEditor'
 import { HelpMeThink } from '../components/HelpMeThink'
 import { Illustration } from '../components/Illustration'
+import { ReminderSettings } from '../components/ReminderSettings'
 import { useDiary } from '../context/DiaryContext'
+import { persistReminder, reminderFromMeta } from '../lib/reminders'
+import type { ReminderSettings as ReminderSettingsType } from '../types'
 import {
   AGE_OPTIONS,
   CAREER_OPTIONS,
@@ -31,7 +34,15 @@ import type {
 } from '../types'
 import { INTERESTS, MAX_HABITS, MOTIVATIONS, SUGGESTED_HABITS } from '../types'
 
-type Step = 'welcome' | 'profile' | 'life' | 'five' | 'year' | 'habits' | 'close'
+type Step =
+  | 'welcome'
+  | 'profile'
+  | 'life'
+  | 'five'
+  | 'year'
+  | 'habits'
+  | 'reminder'
+  | 'close'
 
 const STEPS: Step[] = [
   'welcome',
@@ -40,13 +51,21 @@ const STEPS: Step[] = [
   'five',
   'year',
   'habits',
+  'reminder',
   'close',
 ]
 
 export function Onboarding() {
   const navigate = useNavigate()
-  const { meta, profile, vision, saveProfile, saveVision, completeOnboarding } =
-    useDiary()
+  const {
+    meta,
+    profile,
+    vision,
+    saveProfile,
+    saveVision,
+    saveReminder,
+    completeOnboarding,
+  } = useDiary()
   const [step, setStep] = useState<Step>('welcome')
   const [skippedProfile, setSkippedProfile] = useState(profile?.skipped ?? false)
   const [ageRange, setAgeRange] = useState<AgeRange | undefined>(profile?.ageRange)
@@ -64,6 +83,9 @@ export function Onboarding() {
   const [yearGoals, setYearGoals] = useState(vision?.yearGoals ?? '')
   const [showHelp, setShowHelp] = useState(false)
   const [habits, setHabits] = useState<HabitDraft[]>([])
+  const [reminder, setReminder] = useState<ReminderSettingsType>(() =>
+    reminderFromMeta(meta.reminder),
+  )
   const [error, setError] = useState('')
   const [suggestionNote, setSuggestionNote] = useState('')
   const [saving, setSaving] = useState(false)
@@ -208,7 +230,17 @@ export function Onboarding() {
 
   function nextFromHabits() {
     if (!validateHabits()) return
-    go('close')
+    go('reminder')
+  }
+
+  async function nextFromReminder() {
+    setSaving(true)
+    try {
+      await persistReminder(reminder, saveReminder)
+      go('close')
+    } finally {
+      setSaving(false)
+    }
   }
 
   async function finish() {
@@ -223,6 +255,7 @@ export function Onboarding() {
     try {
       await persistProfile()
       await persistVision()
+      await persistReminder(reminder, saveReminder)
       await completeOnboarding(cleaned)
       navigate('/', { replace: true })
     } finally {
@@ -277,6 +310,7 @@ export function Onboarding() {
             <li>Answer a few questions so later suggestions can fit you.</li>
             <li>Fill in your life goals, five-year picture, and this year.</li>
             <li>Choose up to five habits. Three is the suggested number.</li>
+            <li>Pick a weekly reminder if you want a nudge to reflect.</li>
             <li>Each week, track progress with photos and notes.</li>
           </ul>
           <button type="button" onClick={() => go('profile')}>
@@ -544,6 +578,33 @@ export function Onboarding() {
         </section>
       ) : null}
 
+      {step === 'reminder' ? (
+        <section className="stack">
+          <h1>Want a weekly nudge?</h1>
+          <p className="muted">
+            Choose a day and time to reflect. You can change this later on the
+            Vision page.
+          </p>
+          <ReminderSettings
+            value={reminder}
+            onChange={setReminder}
+            hideSave
+          />
+          <div className="row-actions">
+            <button type="button" className="secondary" onClick={() => go('habits')}>
+              Back
+            </button>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => void nextFromReminder()}
+            >
+              {saving ? 'Saving…' : 'Continue'}
+            </button>
+          </div>
+        </section>
+      ) : null}
+
       {step === 'close' ? (
         <section className="stack">
           <h1>One last thing</h1>
@@ -564,7 +625,7 @@ export function Onboarding() {
             </div>
           </div>
           <div className="row-actions">
-            <button type="button" className="secondary" onClick={() => go('habits')}>
+            <button type="button" className="secondary" onClick={() => go('reminder')}>
               Back
             </button>
             <button type="button" disabled={saving} onClick={() => void finish()}>

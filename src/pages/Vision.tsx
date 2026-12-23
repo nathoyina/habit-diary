@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
+import { EmojiPicker } from '../components/EmojiPicker'
 import { Illustration } from '../components/Illustration'
 import { ReminderSettings } from '../components/ReminderSettings'
 import { RiseItem, Stagger } from '../components/Rise'
 import { useDiary } from '../context/DiaryContext'
+import { habitToDraft } from '../data/suggestions'
+import { habitEmojiFor } from '../lib/habitEmoji'
 
 export function Vision() {
-  const { vision, habits, saveVision } = useDiary()
+  const { vision, habits, saveVision, saveHabits } = useDiary()
   const reduce = useReducedMotion()
   const [lifeGoals, setLifeGoals] = useState(vision?.lifeGoals ?? '')
   const [fiveYearGoals, setFiveYearGoals] = useState(vision?.fiveYearGoals ?? '')
@@ -92,10 +95,13 @@ export function Vision() {
         {habits.map((habit) => (
           <motion.article
             key={habit.id}
-            className="card"
+            className="card stack"
             whileHover={reduce ? undefined : { y: -3 }}
           >
-            <h3>{habit.title}</h3>
+            <h3>
+              <span aria-hidden="true">{habitEmojiFor(habit)} </span>
+              {habit.title}
+            </h3>
             <p className="muted">
               {habit.weeklyTarget} times a week
               {habit.measurement
@@ -105,6 +111,16 @@ export function Vision() {
                 : ''}
             </p>
             <p>{habit.why}</p>
+            <EmojiPicker
+              value={habitEmojiFor(habit)}
+              onChange={(emoji) => {
+                void saveHabits(
+                  habits.map((item) =>
+                    habitToDraft(item.id === habit.id ? { ...item, emoji } : item),
+                  ),
+                )
+              }}
+            />
           </motion.article>
         ))}
       </RiseItem>
