@@ -4,6 +4,8 @@ A calm daily habit diary. It starts with a reflection on life goals, the next fi
 
 Everything stays in this browser. There are no accounts.
 
+Share the benefits page at `/welcome`. First-time visitors also see it at `/`.
+
 Brand identity lives in `public/brand/guide.jpg`.
 
 ## Run
