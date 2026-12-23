@@ -301,11 +301,39 @@ input,
 textarea,
 select {
   width: 100%;
+  max-width: 100%;
   border: 1px solid var(--line);
   border-radius: 0.85rem;
   padding: 0.75rem 0.85rem;
   background: #fff;
   color: var(--ink);
+}
+
+label,
+.chip-group,
+.reminder-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* iOS sizes time fields from their content and ignores border-box, so the
+   padded control spills out of the reminder card. */
+input[type='time'] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  text-align: left;
+}
+
+input[type='time']::-webkit-date-and-time-value {
+  margin: 0;
+  text-align: left;
+  min-height: 1.2em;
+  min-height: 1lh;
 }
 
 .toggle-row {
