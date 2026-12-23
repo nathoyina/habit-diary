@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Illustration } from '../components/Illustration'
+import { Rise, RiseItem, Stagger } from '../components/Rise'
 import { WeekForm } from '../components/WeekForm'
 import { useDiary } from '../context/DiaryContext'
 import {
@@ -30,49 +31,51 @@ export function ThisWeek() {
 
   if (habits.length === 0) {
     return (
-      <section className="stack">
+      <Rise className="stack">
         <div className="empty-art">
-          <Illustration name="wren" className="small" />
+          <Illustration name="wren" className="small" float />
           <div>
             <h2>No habits yet</h2>
             <p>Set your vision and weekly habits to open this page.</p>
           </div>
         </div>
         <Link to="/onboarding">Start the reflection</Link>
-      </section>
+      </Rise>
     )
   }
 
   return (
-    <div className="stack">
+    <Stagger className="stack">
       {showReminder ? (
-        <div className="banner">
+        <RiseItem className="banner">
           <p>
             {reminderDay} reflection reminder. Close this week’s page when you
             are ready.
           </p>
-        </div>
+        </RiseItem>
       ) : null}
 
       {lastWeek && !lastWeek.completed ? (
-        <div className="banner">
+        <RiseItem className="banner">
           <p>Last week is still open. Close it so progress stays visible.</p>
           <Link to={`/diary/${lastWeek.id}`}>Finish last week</Link>
-        </div>
+        </RiseItem>
       ) : null}
 
       {vision ? (
-        <div className="quote-card">
+        <RiseItem className="quote-card">
           <p className="eyebrow">Why this week matters</p>
           <p>{vision.yearGoals}</p>
-        </div>
+        </RiseItem>
       ) : null}
 
       {liveWeek ? (
         <WeekForm week={liveWeek} habits={habits} />
       ) : (
-        <p className="muted">Opening this week’s page…</p>
+        <RiseItem>
+          <p className="muted">Opening this week’s page…</p>
+        </RiseItem>
       )}
-    </div>
+    </Stagger>
   )
 }

@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
+import { Rise, RiseItem, Stagger } from '../components/Rise'
 import { WeekForm } from '../components/WeekForm'
 import { useDiary } from '../context/DiaryContext'
 import { getWeekId } from '../lib/week'
@@ -25,17 +26,19 @@ export function WeekDetail() {
 
   if (!week) {
     return (
-      <section className="stack">
+      <Rise className="stack">
         <h2>Week not found</h2>
         <Link to="/diary">Back to diary</Link>
-      </section>
+      </Rise>
     )
   }
 
   return (
-    <div className="stack">
-      <Link to="/diary">Back to diary</Link>
+    <Stagger className="stack">
+      <RiseItem>
+        <Link to="/diary">Back to diary</Link>
+      </RiseItem>
       <WeekForm week={week} habits={habits} />
-    </div>
+    </Stagger>
   )
 }

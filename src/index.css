@@ -68,14 +68,12 @@ button:disabled {
   cursor: not-allowed;
 }
 
-button:not(:disabled):active,
+button:not(:disabled):not(.mood-option):not(.starter-chip):not(.sticker):active,
 .file-label:active,
 .diary-card:active,
 .nav-link:active,
-.photo-open:active,
-.mood-option:active,
-.starter-chip:active {
-  transform: scale(0.97);
+.photo-open:active {
+  transform: scale(0.96);
 }
 
 button,
@@ -86,9 +84,42 @@ button,
 .chip,
 .sticker,
 .mood-option,
-.starter-chip {
-  transition: transform 120ms ease, background-color 120ms ease, color 120ms ease;
+.starter-chip,
+.card,
+.quote-card,
+.reflect-card {
+  transition:
+    background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   touch-action: manipulation;
+}
+
+button:not(.mood-option):not(.starter-chip):not(.sticker),
+.file-label,
+.diary-card,
+.nav-link,
+.photo-open,
+.chip {
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  button:not(:disabled):not(.reflect-toggle):not(.text-button):not(.scrim):not(.photo-open):not(.mood-option):not(.starter-chip):not(.sticker):hover,
+  .file-label:hover {
+    transform: translateY(-2px);
+  }
+
+  .diary-card:hover,
+  .quote-card:hover,
+  .reflect-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 36px rgba(63, 74, 82, 0.12);
+  }
 }
 
 button.secondary,
@@ -244,6 +275,15 @@ p {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
+}
+
+.card-head h3 {
+  min-width: 0;
+}
+
+.card-head .muted {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .row-actions.wrap {
@@ -735,6 +775,41 @@ textarea {
   height: 4.6rem;
 }
 
+.illustration.float {
+  animation: drift-bob 6s ease-in-out infinite alternate;
+}
+
+.illustration.float.drift {
+  animation: drift-cloud 26s ease-in-out infinite alternate;
+}
+
+@keyframes drift-bob {
+  from {
+    transform: translateY(-6px) rotate(-1.4deg);
+  }
+  to {
+    transform: translateY(6px) rotate(1.4deg);
+  }
+}
+
+@keyframes drift-cloud {
+  from {
+    transform: translateX(-8px);
+  }
+  to {
+    transform: translateX(10px);
+  }
+}
+
+.nav-icon-wrap {
+  display: grid;
+  place-items: center;
+}
+
+.habit-log.reached {
+  border-color: var(--sage);
+}
+
 .page-hero {
   display: flex;
   align-items: center;
@@ -840,9 +915,23 @@ textarea {
   .nav-link:active,
   .photo-open:active,
   .mood-option:active,
-  .starter-chip:active {
+  .starter-chip:active,
+  .sticker:active {
     transform: none;
     filter: brightness(0.96);
+  }
+
+  .illustration.float,
+  .illustration.float.drift {
+    animation: none;
+  }
+
+  button:hover,
+  .file-label:hover,
+  .diary-card:hover,
+  .quote-card:hover,
+  .reflect-card:hover {
+    transform: none;
   }
 
   .lightbox-photo,

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
   appendStarter,
   moodById,
@@ -6,6 +7,7 @@ import {
   reflectionStarters,
   type ReflectionField,
 } from '../data/moods'
+import { springs } from '../lib/motion'
 import type { Habit, Vision, WeekMood, WeeklyEntry } from '../types'
 import { MoodPicker } from './MoodPicker'
 
@@ -26,6 +28,7 @@ export function ReflectionWriter({
   onMood,
   onWrite,
 }: ReflectionWriterProps) {
+  const reduce = useReducedMotion()
   const firstOpen =
     REFLECTION_PROMPTS.find((prompt) => !week[prompt.field].trim())?.field ??
     'wentWell'
@@ -66,92 +69,152 @@ export function ReflectionWriter({
       <h3>How was this week?</h3>
       <p className="muted">Pick a face, then write a line if you feel like it.</p>
       <MoodPicker value={week.mood} onChange={onMood} />
-      {mood ? <p className="mood-follow">{mood.followUp}</p> : null}
+      <AnimatePresence mode="wait">
+        {mood ? (
+          <motion.p
+            key={mood.id}
+            className="mood-follow"
+            initial={reduce ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            transition={reduce ? { duration: 0 } : springs.flow}
+          >
+            {mood.followUp}
+          </motion.p>
+        ) : null}
+      </AnimatePresence>
 
-      {week.mood
-        ? REFLECTION_PROMPTS.map((prompt) => {
-            const open = openField === prompt.field
-            const value = week[prompt.field]
-            return (
-              <article
-                key={prompt.field}
-                className={open ? 'reflect-card open' : 'reflect-card'}
-              >
-                <button
-                  type="button"
-                  className="reflect-toggle"
-                  aria-expanded={open}
-                  onClick={() => setOpenField(prompt.field)}
+      <AnimatePresence mode="wait">
+        {week.mood ? (
+          <motion.div
+            key="prompts"
+            className="stack"
+            initial={reduce ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            transition={reduce ? { duration: 0 } : springs.flow}
+          >
+            {REFLECTION_PROMPTS.map((prompt, index) => {
+              const open = openField === prompt.field
+              const value = week[prompt.field]
+              return (
+                <motion.article
+                  key={prompt.field}
+                  className={open ? 'reflect-card open' : 'reflect-card'}
+                  initial={reduce ? false : { opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={
+                    reduce
+                      ? { duration: 0 }
+                      : { ...springs.flow, delay: index * 0.06 }
+                  }
+                  whileHover={reduce ? undefined : { y: -2 }}
                 >
-                  <span>
-                    <strong>{prompt.title}</strong>
-                    {!open ? (
-                      <span className="muted">
-                        {value.trim() || 'Tap to write'}
-                      </span>
+                  <button
+                    type="button"
+                    className="reflect-toggle"
+                    aria-expanded={open}
+                    onClick={() => setOpenField(prompt.field)}
+                  >
+                    <span>
+                      <strong>{prompt.title}</strong>
+                      {!open ? (
+                        <span className="muted">
+                          {value.trim() || 'Tap to write'}
+                        </span>
+                      ) : null}
+                    </span>
+                    <span className="reflect-state">
+                      {value.trim() ? 'Kept' : 'Open'}
+                    </span>
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {open ? (
+                      <motion.div
+                        className="stack"
+                        initial={reduce ? false : { opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                        transition={reduce ? { duration: 0 } : springs.flow}
+                      >
+                        <p className="muted">{prompt.hint}</p>
+                        {prompt.field === 'connection' && vision?.yearGoals ? (
+                          <div className="quote-card">
+                            <p className="eyebrow">This year</p>
+                            <p>{vision.yearGoals}</p>
+                          </div>
+                        ) : null}
+                        <label className="diary-paper">
+                          <span className="sr-only">{prompt.title}</span>
+                          <textarea
+                            rows={4}
+                            value={value}
+                            placeholder="One line is plenty."
+                            onChange={(event) =>
+                              onWrite(prompt.field, event.target.value)
+                            }
+                            onBlur={(event) => {
+                              onWrite(prompt.field, event.target.value)
+                              const next = REFLECTION_PROMPTS.find(
+                                (item) =>
+                                  item.field !== prompt.field &&
+                                  !week[item.field].trim(),
+                              )
+                              if (event.target.value.trim() && next) {
+                                setOpenField(next.field)
+                              }
+                            }}
+                          />
+                        </label>
+                        <div className="starter-row">
+                          {starters[prompt.field].map((starter, starterIndex) => (
+                            <motion.button
+                              key={starter}
+                              type="button"
+                              className="starter-chip"
+                              initial={reduce ? false : { opacity: 0, y: 8 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={
+                                reduce
+                                  ? { duration: 0 }
+                                  : {
+                                      ...springs.flow,
+                                      delay: starterIndex * 0.04,
+                                    }
+                              }
+                              whileHover={reduce ? undefined : { y: -2 }}
+                              whileTap={reduce ? undefined : { scale: 0.96 }}
+                              onMouseDown={(event) => event.preventDefault()}
+                              onClick={() =>
+                                onWrite(
+                                  prompt.field,
+                                  appendStarter(week[prompt.field], starter),
+                                )
+                              }
+                            >
+                              {starter}
+                            </motion.button>
+                          ))}
+                        </div>
+                      </motion.div>
                     ) : null}
-                  </span>
-                  <span className="reflect-state">
-                    {value.trim() ? 'Kept' : 'Open'}
-                  </span>
-                </button>
-                {open ? (
-                  <div className="stack">
-                    <p className="muted">{prompt.hint}</p>
-                    {prompt.field === 'connection' && vision?.yearGoals ? (
-                      <div className="quote-card">
-                        <p className="eyebrow">This year</p>
-                        <p>{vision.yearGoals}</p>
-                      </div>
-                    ) : null}
-                    <label className="diary-paper">
-                      <span className="sr-only">{prompt.title}</span>
-                      <textarea
-                        rows={4}
-                        value={value}
-                        placeholder="One line is plenty."
-                        onChange={(event) =>
-                          onWrite(prompt.field, event.target.value)
-                        }
-                        onBlur={(event) => {
-                          onWrite(prompt.field, event.target.value)
-                          const next = REFLECTION_PROMPTS.find(
-                            (item) =>
-                              item.field !== prompt.field &&
-                              !week[item.field].trim(),
-                          )
-                          if (event.target.value.trim() && next) {
-                            setOpenField(next.field)
-                          }
-                        }}
-                      />
-                    </label>
-                    <div className="starter-row">
-                      {starters[prompt.field].map((starter) => (
-                        <button
-                          key={starter}
-                          type="button"
-                          className="starter-chip"
-                          onMouseDown={(event) => event.preventDefault()}
-                          onClick={() =>
-                            onWrite(
-                              prompt.field,
-                              appendStarter(week[prompt.field], starter),
-                            )
-                          }
-                        >
-                          {starter}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-              </article>
-            )
-          })
-        : (
-            <p className="muted">The writing prompts open after you pick a face.</p>
-          )}
+                  </AnimatePresence>
+                </motion.article>
+              )
+            })}
+          </motion.div>
+        ) : (
+          <motion.p
+            key="wait-mood"
+            className="muted"
+            initial={reduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            The writing prompts open after you pick a face.
+          </motion.p>
+        )}
+      </AnimatePresence>
     </section>
   )
 }

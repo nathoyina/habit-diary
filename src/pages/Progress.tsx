@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'motion/react'
 import { BrandIcon } from '../components/BrandIcons'
+import { RiseItem, Stagger } from '../components/Rise'
 import { useDiary } from '../context/DiaryContext'
 import { springs } from '../lib/motion'
 import { formatWeekRange } from '../lib/week'
@@ -11,17 +12,19 @@ export function Progress() {
   const open = weeks.filter((week) => !week.completed)
 
   return (
-    <div className="stack">
-      <div className="page-hero">
+    <Stagger className="stack">
+      <RiseItem className="page-hero">
         <h2>Progress</h2>
         <BrandIcon name="streak" className="nav-icon" />
-      </div>
-      <p className="muted">
-        Motivation lasts longer when the week is visible. These numbers come from
-        closed diary pages.
-      </p>
+      </RiseItem>
+      <RiseItem>
+        <p className="muted">
+          Motivation lasts longer when the week is visible. These numbers come from
+          closed diary pages.
+        </p>
+      </RiseItem>
 
-      <div className="stat-grid">
+      <RiseItem className="stat-grid">
         <article className="card">
           <p className="eyebrow">Weeks kept</p>
           <p className="stat">{closed.length}</p>
@@ -30,7 +33,7 @@ export function Progress() {
           <p className="eyebrow">Open pages</p>
           <p className="stat">{open.length}</p>
         </article>
-      </div>
+      </RiseItem>
 
       {habits.map((habit) => {
         const logged = closed.filter(
@@ -50,46 +53,51 @@ export function Progress() {
           .filter((entry) => entry.value)
 
         return (
-          <article key={habit.id} className="card stack">
-            <h3>{habit.title}</h3>
-            <p className="muted">{habit.why}</p>
-            <p>
-              Reached the weekly target in {reached.length} of {logged.length} closed
-              weeks ({rate}%).
-            </p>
-            <div className="bar" aria-hidden="true">
-              <motion.span
-                initial={reduce ? false : { scaleX: 0 }}
-                animate={{ scaleX: rate / 100 }}
-                transition={reduce ? { duration: 0 } : springs.move}
-                style={{ transformOrigin: 'left center', width: '100%' }}
-              />
-            </div>
-            {habit.measurement ? (
-              <div>
-                <p>
-                  <strong>{habit.measurement.label}</strong>
-                  {habit.measurement.target
-                    ? ` · watching ${habit.measurement.target}${habit.measurement.unit ? ` ${habit.measurement.unit}` : ''}`
-                    : ''}
-                </p>
-                {measurements.length === 0 ? (
-                  <p className="muted">No side measurements logged yet.</p>
-                ) : (
-                  <ul className="plain-list">
-                    {measurements.map((entry) => (
-                      <li key={entry.weekId}>
-                        {formatWeekRange(entry.weekId)}: {entry.value}
-                        {habit.measurement?.unit ? ` ${habit.measurement.unit}` : ''}
-                      </li>
-                    ))}
-                  </ul>
-                )}
+          <RiseItem key={habit.id}>
+            <motion.article
+              className="card stack"
+              whileHover={reduce ? undefined : { y: -3 }}
+            >
+              <h3>{habit.title}</h3>
+              <p className="muted">{habit.why}</p>
+              <p>
+                Reached the weekly target in {reached.length} of {logged.length} closed
+                weeks ({rate}%).
+              </p>
+              <div className="bar" aria-hidden="true">
+                <motion.span
+                  initial={reduce ? false : { scaleX: 0 }}
+                  animate={{ scaleX: rate / 100 }}
+                  transition={reduce ? { duration: 0 } : springs.land}
+                  style={{ transformOrigin: 'left center', width: '100%' }}
+                />
               </div>
-            ) : null}
-          </article>
+              {habit.measurement ? (
+                <div>
+                  <p>
+                    <strong>{habit.measurement.label}</strong>
+                    {habit.measurement.target
+                      ? ` · watching ${habit.measurement.target}${habit.measurement.unit ? ` ${habit.measurement.unit}` : ''}`
+                      : ''}
+                  </p>
+                  {measurements.length === 0 ? (
+                    <p className="muted">No side measurements logged yet.</p>
+                  ) : (
+                    <ul className="plain-list">
+                      {measurements.map((entry) => (
+                        <li key={entry.weekId}>
+                          {formatWeekRange(entry.weekId)}: {entry.value}
+                          {habit.measurement?.unit ? ` ${habit.measurement.unit}` : ''}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ) : null}
+            </motion.article>
+          </RiseItem>
         )
       })}
-    </div>
+    </Stagger>
   )
 }

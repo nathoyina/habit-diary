@@ -26,9 +26,9 @@ export function Layout() {
       <motion.main
         key={location.pathname}
         className="page"
-        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
+        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 22 }}
         animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
-        transition={reduce ? { duration: 0.15 } : springs.move}
+        transition={reduce ? { duration: 0.15 } : springs.flow}
       >
         <Outlet />
       </motion.main>
@@ -49,7 +49,19 @@ export function Layout() {
                     transition={reduce ? { duration: 0 } : springs.move}
                   />
                 ) : null}
-                <BrandIcon name={link.icon} className="nav-icon" />
+                <motion.span
+                  className="nav-icon-wrap"
+                  animate={
+                    reduce
+                      ? undefined
+                      : isActive
+                        ? { y: [3, -4, 0], scale: [0.94, 1.08, 1] }
+                        : { y: 0, scale: 1 }
+                  }
+                  transition={reduce ? { duration: 0 } : springs.land}
+                >
+                  <BrandIcon name={link.icon} className="nav-icon" />
+                </motion.span>
                 <span className="nav-label">{link.label}</span>
               </>
             )}

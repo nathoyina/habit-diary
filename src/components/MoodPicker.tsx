@@ -1,5 +1,7 @@
+import { motion, useReducedMotion } from 'motion/react'
 import type { WeekMood } from '../types'
 import { WEEK_MOODS } from '../data/moods'
+import { springs } from '../lib/motion'
 
 interface MoodPickerProps {
   value?: WeekMood
@@ -30,12 +32,14 @@ function MoodFace({ mood }: { mood: WeekMood }) {
 }
 
 export function MoodPicker({ value, disabled = false, onChange }: MoodPickerProps) {
+  const reduce = useReducedMotion()
+
   return (
     <div className="mood-picker" role="radiogroup" aria-label="How this week felt">
-      {WEEK_MOODS.map((mood) => {
+      {WEEK_MOODS.map((mood, index) => {
         const selected = value === mood.id
         return (
-          <button
+          <motion.button
             key={mood.id}
             type="button"
             role="radio"
@@ -43,10 +47,26 @@ export function MoodPicker({ value, disabled = false, onChange }: MoodPickerProp
             className={selected ? 'mood-option on' : 'mood-option'}
             disabled={disabled}
             onClick={() => onChange(mood.id)}
+            initial={reduce ? false : { opacity: 0, y: 12, scale: 0.92 }}
+            animate={
+              reduce
+                ? { opacity: 1 }
+                : {
+                    opacity: 1,
+                    y: selected ? -3 : 0,
+                    scale: selected ? 1.04 : 1,
+                  }
+            }
+            transition={
+              reduce
+                ? { duration: 0 }
+                : { ...springs.land, delay: value ? 0 : index * 0.05 }
+            }
+            whileTap={reduce || disabled ? undefined : { scale: 0.94 }}
           >
             <MoodFace mood={mood.id} />
             <span>{mood.label}</span>
-          </button>
+          </motion.button>
         )
       })}
     </div>

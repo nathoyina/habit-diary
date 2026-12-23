@@ -10,14 +10,23 @@ const LABELS: Record<IllustrationName, string> = {
 interface IllustrationProps {
   name: IllustrationName
   className?: string
+  float?: boolean
 }
 
-export function Illustration({ name, className }: IllustrationProps) {
+export function Illustration({ name, className, float = false }: IllustrationProps) {
+  const classes = [
+    'illustration',
+    float ? (name === 'clouds' ? 'float drift' : 'float') : '',
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ')
+
   return (
     <img
       src={brandAssets[name]}
       alt={LABELS[name]}
-      className={className ? `illustration ${className}` : 'illustration'}
+      className={classes}
     />
   )
 }

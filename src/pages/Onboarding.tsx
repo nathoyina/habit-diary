@@ -257,12 +257,12 @@ export function Onboarding() {
               ? { opacity: 0 }
               : { opacity: 0, x: direction * -20 }
           }
-          transition={reduce ? { duration: 0.15 } : springs.move}
+          transition={reduce ? { duration: 0.15 } : springs.flow}
         >
       {step === 'welcome' ? (
         <section className="stack">
           <div className="welcome-art">
-            <Illustration name="hills" />
+            <Illustration name="hills" float />
             <div className="stack">
               <h1>Start with the life, then the week.</h1>
               <p className="muted">A calm daily habit diary.</p>
@@ -555,7 +555,7 @@ export function Onboarding() {
             </p>
           </div>
           <div className="welcome-art">
-            <Illustration name="wren" />
+            <Illustration name="wren" float />
             <div className="stack">
               <h2>Happy new year!</h2>
               <p className="muted">
