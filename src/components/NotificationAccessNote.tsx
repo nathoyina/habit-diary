@@ -13,7 +13,7 @@ export function NotificationAccessNote({
   if (access === 'needs-home-screen') {
     return (
       <div className="home-screen-guide">
-        <p className="eyebrow">Home Screen</p>
+        <h3>Add to Home Screen</h3>
         <p className="muted">
           If this page opened inside another app, open the link in Safari first.
         </p>

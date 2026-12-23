@@ -369,6 +369,10 @@ select {
   padding: 0.9rem 0.95rem;
 }
 
+.home-screen-guide h3 {
+  font-size: 1.15rem;
+}
+
 .home-screen-guide .plain-list {
   display: flex;
   flex-direction: column;
