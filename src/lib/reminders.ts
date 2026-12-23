@@ -90,6 +90,28 @@ export function isAppleMobile(): boolean {
   return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1
 }
 
+const SAFARI_CONTINUE_KEY = 'drift-continue-in-safari'
+
+export function needsHomeScreenSetup(): boolean {
+  return isAppleMobile() && !isHomeScreenApp()
+}
+
+export function continuedInSafari(): boolean {
+  try {
+    return localStorage.getItem(SAFARI_CONTINUE_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+export function rememberSafariContinue() {
+  try {
+    localStorage.setItem(SAFARI_CONTINUE_KEY, '1')
+  } catch {
+    // Ignore private-mode storage failures; the current visit can still continue.
+  }
+}
+
 export function isHomeScreenApp(): boolean {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') {
     return false
@@ -119,7 +141,7 @@ export function notificationAccessMessage(
   access: NotificationAccess = notificationAccess(),
 ): string {
   if (access === 'needs-home-screen') {
-    return 'Add drift to the Home Screen, then open it from that icon to allow notifications.'
+    return 'Open drift from the Home Screen icon to allow notifications.'
   }
   if (access === 'ios-too-old') {
     return 'This Home Screen app needs iOS 16.4 or later for notifications. Use the calendar file if you still want an alert.'
