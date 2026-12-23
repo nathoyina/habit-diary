@@ -1,7 +1,7 @@
 {
   "name": "drift — Daily Habit Diary",
   "short_name": "drift",
-  "description": "A calm daily habit diary.",
+  "description": "A calm daily habit diary that starts with the life you want.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FAF7F2",
