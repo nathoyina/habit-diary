@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { springs } from '../lib/motion'
@@ -10,6 +10,7 @@ import { Illustration } from '../components/Illustration'
 import { ReminderSettings } from '../components/ReminderSettings'
 import { useDiary } from '../context/DiaryContext'
 import { persistReminder, reminderFromMeta } from '../lib/reminders'
+import { scrollPageToTop } from '../lib/scroll'
 import type { ReminderSettings as ReminderSettingsType } from '../types'
 import {
   AGE_OPTIONS,
@@ -91,6 +92,10 @@ export function Onboarding() {
   const [saving, setSaving] = useState(false)
   const [direction, setDirection] = useState(1)
   const reduce = useReducedMotion()
+
+  useLayoutEffect(() => {
+    scrollPageToTop()
+  }, [step])
 
   const currentProfile: Profile = useMemo(
     () => ({
