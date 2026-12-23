@@ -13,13 +13,7 @@ export function NotificationAccessNote({
   if (access === 'needs-home-screen') {
     return (
       <div className="home-screen-guide">
-        <p className="eyebrow">Home Screen</p>
-        <h3>Add drift before notifications can work</h3>
-        <p>
-          iPhone and iPad allow notifications after this diary is added to the
-          Home Screen and opened from that icon. Chrome, Edge, Firefox, and
-          Safari on a computer or Android phone can notify you in the browser.
-        </p>
+        <h3>Add to Home Screen</h3>
         <p className="muted">
           If this page opened inside another app, open the link in Safari first.
         </p>
