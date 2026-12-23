@@ -1,0 +1,20 @@
+# drift
+
+A calm daily habit diary. It starts with a reflection on life goals, the next five years, and this year, then turns that into a few weekly habits. Each week you track progress with photos, stickers, and notes.
+
+Everything stays in this browser. There are no accounts.
+
+Brand identity lives in `public/brand/guide.jpg`.
+
+## Run
+
+```bash
+npm install
+npm run dev
+```
+
+## Build
+
+```bash
+npm run build
+```

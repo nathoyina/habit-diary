@@ -1,0 +1,318 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { stickerById, STICKERS } from '../data/stickers'
+import { useDiary } from '../context/DiaryContext'
+import { formatWeekRange } from '../lib/week'
+import type { Habit, WeekMood, WeeklyEntry } from '../types'
+import { PhotoLightbox } from './PhotoLightbox'
+import { ReflectionWriter } from './ReflectionWriter'
+import { StickerMark } from './StickerMark'
+
+interface WeekFormProps {
+  week: WeeklyEntry
+  habits: Habit[]
+  readOnly?: boolean
+}
+
+function mergeWeekDraft(current: WeeklyEntry, week: WeeklyEntry): WeeklyEntry {
+  if (current.id !== week.id || week.completed) return week
+  const habitProgress: WeeklyEntry['habitProgress'] = { ...week.habitProgress }
+  for (const [habitId, log] of Object.entries(current.habitProgress)) {
+    const saved = week.habitProgress[habitId]
+    habitProgress[habitId] = {
+      count: saved?.count ?? log.count,
+      measurementValue: log.measurementValue ?? saved?.measurementValue,
+    }
+  }
+  return {
+    ...week,
+    mood: current.mood ?? week.mood,
+    wentWell: current.wentWell,
+    wasHard: current.wasHard,
+    connection: current.connection,
+    habitProgress,
+  }
+}
+
+function missingFields(week: WeeklyEntry, habits: Habit[]): string[] {
+  const missing: string[] = []
+  for (const habit of habits) {
+    if (week.habitProgress[habit.id]?.count == null) {
+      missing.push(`Log progress for “${habit.title}”`)
+    }
+  }
+  if (week.photoIds.length === 0 && week.stickers.length === 0) {
+    missing.push('Add at least one photo or sticker')
+  }
+  if (!week.mood) missing.push('Pick how this week felt')
+  if (!week.wentWell.trim()) missing.push('Write what went well')
+  if (!week.wasHard.trim()) missing.push('Write what was hard')
+  if (!week.connection.trim()) missing.push('Write how this week connected to your goals')
+  return missing
+}
+
+export function WeekForm({ week, habits, readOnly = false }: WeekFormProps) {
+  const { photoUrls, vision, saveWeek, addPhoto, removePhoto } = useDiary()
+  const [draft, setDraft] = useState(week)
+  const draftRef = useRef(draft)
+  const [photoError, setPhotoError] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [lightbox, setLightbox] = useState<string | null>(null)
+  draftRef.current = draft
+
+  useEffect(() => {
+    setDraft((current) => mergeWeekDraft(current, week))
+  }, [week])
+
+  const missing = useMemo(() => missingFields(draft, habits), [draft, habits])
+  const locked = readOnly || draft.completed
+
+  async function persist(next: WeeklyEntry) {
+    draftRef.current = next
+    setDraft(next)
+    if (locked) return
+    await saveWeek(next)
+  }
+
+  function updateReflection(
+    field: 'wentWell' | 'wasHard' | 'connection',
+    value: string,
+  ) {
+    void persist({ ...draftRef.current, [field]: value })
+  }
+
+  function updateMood(mood: WeekMood) {
+    void persist({ ...draftRef.current, mood })
+  }
+
+  function setCount(habitId: string, count: number) {
+    const current = draft.habitProgress[habitId] ?? { count: null }
+    void persist({
+      ...draft,
+      habitProgress: {
+        ...draft.habitProgress,
+        [habitId]: { ...current, count },
+      },
+    })
+  }
+
+  function setMeasurement(habitId: string, measurementValue: string, save: boolean) {
+    const current = draft.habitProgress[habitId] ?? { count: null }
+    const next = {
+      ...draft,
+      habitProgress: {
+        ...draft.habitProgress,
+        [habitId]: { ...current, measurementValue },
+      },
+    }
+    setDraft(next)
+    if (save) void persist(next)
+  }
+
+  async function onPhoto(fileList: FileList | null) {
+    const file = fileList?.[0]
+    if (!file) return
+    setPhotoError('')
+    try {
+      await addPhoto(draft.id, file)
+    } catch (error) {
+      setPhotoError(error instanceof Error ? error.message : 'Could not add that photo.')
+    }
+  }
+
+  async function completeWeek() {
+    if (missing.length > 0) return
+    setSaving(true)
+    try {
+      await saveWeek({
+        ...draft,
+        completed: true,
+        completedAt: Date.now(),
+      })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="stack">
+      <div>
+        <p className="eyebrow">{draft.completed ? 'Week kept' : 'This week’s page'}</p>
+        <h2>{formatWeekRange(draft.id)}</h2>
+      </div>
+
+      <section className="stack">
+        <h3>Habit progress</h3>
+        {habits.map((habit) => {
+          const log = draft.habitProgress[habit.id] ?? { count: null }
+          return (
+            <article key={habit.id} className="card">
+              <div className="card-head">
+                <h3>{habit.title}</h3>
+                <span className="muted">
+                  {log.count ?? '–'} / {habit.weeklyTarget}
+                </span>
+              </div>
+              <p className="muted">{habit.why}</p>
+              <div className="stepper">
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={locked || (log.count ?? 0) <= 0}
+                  onClick={() => setCount(habit.id, Math.max(0, (log.count ?? 0) - 1))}
+                >
+                  –
+                </button>
+                <strong>{log.count ?? 'Not logged'}</strong>
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={locked}
+                  onClick={() => setCount(habit.id, (log.count ?? 0) + 1)}
+                >
+                  +
+                </button>
+                {!locked && log.count == null ? (
+                  <button type="button" className="text-button" onClick={() => setCount(habit.id, 0)}>
+                    Log zero
+                  </button>
+                ) : null}
+              </div>
+              {habit.measurement ? (
+                <label>
+                  {habit.measurement.label}
+                  {habit.measurement.unit ? ` (${habit.measurement.unit})` : ''}
+                  <input
+                    value={log.measurementValue ?? ''}
+                    disabled={locked}
+                    onChange={(event) =>
+                      setMeasurement(habit.id, event.target.value, false)
+                    }
+                    onBlur={(event) =>
+                      setMeasurement(habit.id, event.target.value, true)
+                    }
+                    placeholder={habit.measurement.target || 'Optional note'}
+                  />
+                </label>
+              ) : null}
+            </article>
+          )
+        })}
+      </section>
+
+      <section className="stack">
+        <h3>Photos</h3>
+        <div className="photo-grid">
+          {draft.photoIds.map((photoId) => (
+            <figure key={photoId} className="photo-tile">
+              {photoUrls[photoId] ? (
+                <button
+                  type="button"
+                  className="photo-open"
+                  onClick={() => setLightbox(photoUrls[photoId])}
+                >
+                  <img src={photoUrls[photoId]} alt="Weekly diary" />
+                </button>
+              ) : (
+                <div className="photo-missing">Photo</div>
+              )}
+              {!locked ? (
+                <button
+                  type="button"
+                  className="photo-remove"
+                  onClick={() => void removePhoto(photoId)}
+                >
+                  Remove
+                </button>
+              ) : null}
+            </figure>
+          ))}
+        </div>
+        {!locked ? (
+          <label className="file-label">
+            Add a photo
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(event) => {
+                void onPhoto(event.target.files)
+                event.target.value = ''
+              }}
+            />
+          </label>
+        ) : null}
+        {photoError ? <p className="error">{photoError}</p> : null}
+      </section>
+
+      <section className="stack">
+        <h3>Stickers</h3>
+        <div className="sticker-tray">
+          {STICKERS.map((sticker) => {
+            const on = draft.stickers.includes(sticker.id)
+            return (
+              <button
+                key={sticker.id}
+                type="button"
+                className={on ? 'sticker on' : 'sticker'}
+                disabled={locked}
+                aria-pressed={on}
+                onClick={() => {
+                  const stickers = on
+                    ? draft.stickers.filter((id) => id !== sticker.id)
+                    : [...draft.stickers, sticker.id]
+                  void persist({ ...draft, stickers })
+                }}
+              >
+                <StickerMark sticker={sticker} />
+                {sticker.label}
+              </button>
+            )
+          })}
+        </div>
+        {locked && draft.stickers.length > 0 ? (
+          <p className="sticker-line">
+            {draft.stickers.map((id) => {
+              const sticker = stickerById(id)
+              return sticker ? <StickerMark key={id} sticker={sticker} /> : null
+            })}
+          </p>
+        ) : null}
+      </section>
+
+      <ReflectionWriter
+        week={draft}
+        habits={habits}
+        vision={vision}
+        locked={locked}
+        onMood={updateMood}
+        onWrite={updateReflection}
+      />
+
+      {!locked ? (
+        <section className="card">
+          {missing.length > 0 ? (
+            <>
+              <p>Finish these before closing the week:</p>
+              <ul className="plain-list">
+                {missing.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p>This page is ready. Closing the week saves it to your diary.</p>
+          )}
+          <button
+            type="button"
+            disabled={missing.length > 0 || saving}
+            onClick={() => void completeWeek()}
+          >
+            {saving ? 'Saving…' : 'Close this week'}
+          </button>
+        </section>
+      ) : (
+        <p className="muted">This week is closed and saved in your diary.</p>
+      )}
+      <PhotoLightbox src={lightbox} onClose={() => setLightbox(null)} />
+    </div>
+  )
+}

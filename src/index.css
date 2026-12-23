@@ -1,0 +1,877 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap');
+
+:root {
+  --paper: #faf7f2;
+  --paper-deep: #f0ebe3;
+  --card: #fffdfb;
+  --ink: #2f2a26;
+  --muted: #746c64;
+  --line: #e6dfd6;
+  --sky: #7ba7bc;
+  --sky-deep: #3f6a7c;
+  --sky-soft: #dce8ee;
+  --peach: #e8b4a2;
+  --peach-soft: #f6e4dc;
+  --sage: #9ab89a;
+  --sage-deep: #5d7a5d;
+  --sage-soft: #e4eee4;
+  --accent: var(--sky-deep);
+  --accent-dark: #2f5362;
+  --danger: #9b2f2f;
+  --shadow: 0 10px 30px rgba(63, 74, 82, 0.08);
+  --sans: 'Source Sans 3', 'Avenir Next', sans-serif;
+  --serif: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
+  color: var(--ink);
+  background: var(--paper);
+  font: 17px/1.5 var(--sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at top left, rgba(123, 167, 188, 0.16), transparent 34%),
+    radial-gradient(circle at top right, rgba(232, 180, 162, 0.16), transparent 30%),
+    linear-gradient(180deg, #fdfbf8 0%, var(--paper) 42%, #f3eee6 100%);
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: white;
+  padding: 0.75rem 1.15rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button:not(:disabled):active,
+.file-label:active,
+.diary-card:active,
+.nav-link:active,
+.photo-open:active,
+.mood-option:active,
+.starter-chip:active {
+  transform: scale(0.97);
+}
+
+button,
+.file-label,
+.diary-card,
+.nav-link,
+.photo-open,
+.chip,
+.sticker,
+.mood-option,
+.starter-chip {
+  transition: transform 120ms ease, background-color 120ms ease, color 120ms ease;
+  touch-action: manipulation;
+}
+
+button.secondary,
+.file-label {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+button.text-button {
+  background: transparent;
+  color: var(--accent-dark);
+  padding: 0.2rem 0;
+}
+
+a {
+  color: var(--accent-dark);
+}
+
+h1,
+h2,
+h3,
+.brand {
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+h1 {
+  font-size: 2.15rem;
+  line-height: 1.15;
+}
+
+h2 {
+  font-size: 1.75rem;
+}
+
+h3 {
+  font-size: 1.2rem;
+}
+
+p {
+  margin: 0;
+}
+
+.app-shell,
+.onboarding,
+.boot {
+  width: min(720px, 100%);
+  margin: 0 auto;
+  padding: 1.25rem 1rem 10rem;
+}
+
+.boot,
+.onboarding {
+  min-height: 100vh;
+}
+
+.boot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.onboarding {
+  overflow-x: hidden;
+  position: relative;
+}
+
+.onboarding-step {
+  width: 100%;
+}
+
+.topbar,
+.onboarding-top {
+  margin-bottom: 1.25rem;
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.brand-lockup.compact .brand-icon {
+  width: 3.1rem;
+  height: 3.1rem;
+}
+
+.brand-icon {
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 1rem;
+  object-fit: contain;
+}
+
+.brand {
+  font-size: 2.35rem;
+  line-height: 0.9;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.brand-sub {
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: 0.98rem;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.72rem;
+  color: var(--sage-deep);
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+}
+
+.page,
+.stack,
+.onboarding .stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.card,
+.quote-card,
+.help-box,
+.banner,
+.diary-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+  padding: 1rem;
+  box-shadow: var(--shadow);
+}
+
+.quote-card {
+  background: linear-gradient(180deg, #fffaf6 0%, var(--peach-soft) 140%);
+}
+
+.card-head,
+.row-actions,
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.row-actions.wrap {
+  flex-wrap: wrap;
+}
+
+label,
+.chip-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-weight: 700;
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  padding: 0.75rem 0.85rem;
+  background: #fff;
+  color: var(--ink);
+}
+
+.toggle-row {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.toggle-row input {
+  width: auto;
+}
+
+.reminder-card h3 {
+  margin-top: 0.15rem;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.chip-group {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.chip-row,
+.sticker-tray,
+.suggestion-list,
+.stat-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip,
+.sticker {
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 0.45rem 0.8rem;
+}
+
+.chip.on,
+.sticker.on {
+  background: var(--sky-soft);
+  border-color: var(--sky);
+  color: var(--sky-deep);
+}
+
+.sticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.sticker-art {
+  width: 1.7rem;
+  height: 1.7rem;
+  object-fit: contain;
+}
+
+.sticker-icon {
+  width: 1.45rem;
+  height: 1.15rem;
+}
+
+.sticker-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.help-label {
+  font-weight: 700;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.mood-picker {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.mood-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: 0.65rem 0.25rem 0.55rem;
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.mood-option.on {
+  background: var(--sky-soft);
+  border-color: var(--sky);
+  color: var(--sky-deep);
+}
+
+.mood-face {
+  width: 2.1rem;
+  height: 2.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.mood-eye {
+  fill: currentColor;
+  stroke: none;
+}
+
+.mood-follow,
+.mood-kept {
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
+.reflect-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+  padding: 0.85rem 1rem;
+  box-shadow: var(--shadow);
+}
+
+.reflect-card.open {
+  background: linear-gradient(180deg, #fffdfb 0%, #f7f1e8 100%);
+}
+
+.reflect-toggle {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  border-radius: 0;
+  text-align: left;
+}
+
+.reflect-toggle span:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.reflect-toggle .muted {
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reflect-state {
+  flex: 0 0 auto;
+  color: var(--sage-deep);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.diary-paper {
+  display: block;
+  background-color: #fffaf3;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 1.65rem,
+    rgba(123, 167, 188, 0.22) 1.65rem,
+    rgba(123, 167, 188, 0.22) calc(1.65rem + 1px)
+  );
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: 0.85rem 0.95rem 0.7rem;
+}
+
+.diary-paper textarea {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  resize: vertical;
+  line-height: 1.65rem;
+  min-height: 6.6rem;
+}
+
+.diary-paper.readonly p:last-child {
+  white-space: pre-wrap;
+}
+
+.starter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.starter-chip {
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 0.45rem 0.75rem;
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-align: left;
+}
+
+.suggestion-card {
+  width: 100%;
+  text-align: left;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  font-weight: 600;
+}
+
+.nudge,
+.banner,
+.error {
+  background: var(--peach-soft);
+  color: #7a4d3d;
+  border-radius: 0.9rem;
+  padding: 0.8rem;
+}
+
+.error {
+  background: #f8dddd;
+  color: var(--danger);
+}
+
+.plain-list {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.progress-dots {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 0.8rem;
+}
+
+.dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.dot.on {
+  background: var(--sky);
+}
+
+.habit-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.habit-card details {
+  margin-top: 0.4rem;
+}
+
+.measurement summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 0.7rem;
+}
+
+.photo-tile {
+  margin: 0;
+  position: relative;
+}
+
+.photo-tile img,
+.diary-card > img,
+.photo-missing,
+.diary-fallback {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 0.9rem;
+  background: var(--paper-deep);
+}
+
+.photo-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border-radius: 0.9rem;
+  background: transparent;
+  overflow: hidden;
+}
+
+.photo-remove {
+  position: absolute;
+  right: 0.4rem;
+  bottom: 0.4rem;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.8rem;
+}
+
+.file-label {
+  display: inline-flex;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 0.75rem 1.15rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.file-label input {
+  display: none;
+}
+
+.diary-card {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 0.9rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.diary-fallback {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.diary-fallback img,
+.diary-card .sticker-art {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: transparent;
+  aspect-ratio: auto;
+}
+
+.diary-card .sticker-art {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+
+.stat {
+  font-family: var(--serif);
+  font-size: 2.2rem;
+}
+
+.stat-grid .card {
+  flex: 1 1 140px;
+}
+
+.bar {
+  height: 0.55rem;
+  background: var(--paper-deep);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--sage);
+}
+
+.bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 0.8rem;
+  transform: translateX(-50%);
+  width: min(720px, calc(100% - 1.2rem));
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.3rem;
+  background: rgba(255, 253, 251, 0.78);
+  border: 1px solid rgba(230, 223, 214, 0.9);
+  border-radius: 1.2rem;
+  padding: 0.4rem;
+  box-shadow: 0 12px 32px rgba(63, 74, 82, 0.12);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
+
+.nav-link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.12rem;
+  text-align: center;
+  text-decoration: none;
+  color: var(--muted);
+  font-weight: 700;
+  padding: 0.45rem 0.2rem 0.5rem;
+  border-radius: 0.9rem;
+  white-space: nowrap;
+}
+
+.nav-pill {
+  position: absolute;
+  inset: 0;
+  background: var(--sky-soft);
+  border-radius: 0.9rem;
+}
+
+.nav-icon,
+.nav-label {
+  position: relative;
+  z-index: 1;
+}
+
+.nav-icon {
+  width: 1.55rem;
+  height: 1.2rem;
+}
+
+.nav-link.active {
+  color: var(--sky-deep);
+}
+
+.welcome-art,
+.empty-art {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.illustration {
+  width: 7.2rem;
+  height: 7.2rem;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+
+.illustration.small {
+  width: 4.6rem;
+  height: 4.6rem;
+}
+
+.page-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.sheet-root,
+.lightbox-root {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+.bottom-nav {
+  z-index: 20;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: rgba(47, 42, 38, 0.28);
+  padding: 0;
+}
+
+.scrim-strong {
+  background: rgba(47, 42, 38, 0.52);
+}
+
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: min(720px, 100%);
+  margin: 0 auto;
+  max-height: min(78vh, 640px);
+  background: rgba(255, 253, 251, 0.96);
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 1.3rem 1.3rem 0 0;
+  box-shadow: 0 -16px 40px rgba(63, 74, 82, 0.16);
+  padding: 0.7rem 1rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  touch-action: none;
+}
+
+.sheet-handle {
+  width: 2.6rem;
+  height: 0.32rem;
+  border-radius: 999px;
+  background: var(--line);
+  margin: 0.15rem auto 0;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.sheet-body {
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding-bottom: 0.6rem;
+}
+
+.lightbox-photo {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(92vw, 640px);
+  max-height: 82vh;
+  object-fit: contain;
+  border-radius: 1rem;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+  touch-action: none;
+  cursor: grab;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .file-label,
+  .diary-card,
+  .nav-link,
+  .photo-open,
+  .chip,
+  .sticker {
+    transition: none;
+  }
+
+  button:not(:disabled):active,
+  .file-label:active,
+  .diary-card:active,
+  .nav-link:active,
+  .photo-open:active,
+  .mood-option:active,
+  .starter-chip:active {
+    transform: none;
+    filter: brightness(0.96);
+  }
+
+  .lightbox-photo,
+  .sheet {
+    cursor: default;
+  }
+}
+
+@media (max-width: 640px) {
+  h1 {
+    font-size: 1.8rem;
+  }
+
+  .brand {
+    font-size: 2.05rem;
+  }
+
+  .app-shell,
+  .onboarding {
+    padding-bottom: 6.8rem;
+  }
+
+  .nav-link {
+    font-size: 0.74rem;
+    padding: 0.42rem 0.08rem 0.48rem;
+  }
+
+  .mood-option {
+    font-size: 0.72rem;
+    padding: 0.55rem 0.15rem 0.45rem;
+  }
+}
