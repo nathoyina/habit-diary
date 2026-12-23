@@ -3,9 +3,7 @@ import { Link } from 'react-router-dom'
 import { BrandIcon } from '../components/BrandIcons'
 import { Illustration } from '../components/Illustration'
 import { Rise, RiseItem, Stagger } from '../components/Rise'
-import { StickerMark } from '../components/StickerMark'
 import { moodById } from '../data/moods'
-import { stickerById } from '../data/stickers'
 import { useDiary } from '../context/DiaryContext'
 import { springs } from '../lib/motion'
 import { formatWeekRange, getWeekId } from '../lib/week'
@@ -37,7 +35,7 @@ export function Diary() {
         <BrandIcon name="reflect" className="nav-icon" />
       </RiseItem>
       <RiseItem>
-        <p className="muted">Each closed week stays here with photos, stickers, and notes.</p>
+        <p className="muted">Each closed week stays here with photos and notes.</p>
       </RiseItem>
       <Stagger className="stack">
         {weeks.map((week) => {
@@ -73,14 +71,6 @@ export function Diary() {
                     {kept} of {habits.length} habits reached · {week.photoIds.length} photos
                     {mood ? ` · felt ${mood.label.toLowerCase()}` : ''}
                   </p>
-                  {week.stickers.length > 0 ? (
-                    <p className="sticker-line">
-                      {week.stickers.map((id) => {
-                        const sticker = stickerById(id)
-                        return sticker ? <StickerMark key={id} sticker={sticker} /> : null
-                      })}
-                    </p>
-                  ) : null}
                 </div>
               </Link>
             </motion.div>

@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from 'motion/react'
 import { BrandIcon } from '../components/BrandIcons'
 import { RiseItem, Stagger } from '../components/Rise'
+import { WeekHeatmap } from '../components/WeekHeatmap'
 import { useDiary } from '../context/DiaryContext'
 import { springs } from '../lib/motion'
 import { formatWeekRange } from '../lib/week'
@@ -19,9 +20,13 @@ export function Progress() {
       </RiseItem>
       <RiseItem>
         <p className="muted">
-          Motivation lasts longer when the week is visible. These numbers come from
-          closed diary pages.
+          Each square is a week. The colour comes from that week’s goals, so
+          the year stays visible even before a page is closed.
         </p>
+      </RiseItem>
+
+      <RiseItem>
+        <WeekHeatmap habits={habits} weeks={weeks} />
       </RiseItem>
 
       <RiseItem className="stat-grid">

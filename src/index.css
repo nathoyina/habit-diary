@@ -68,7 +68,7 @@ button:disabled {
   cursor: not-allowed;
 }
 
-button:not(:disabled):not(.mood-option):not(.starter-chip):not(.sticker):active,
+button:not(:disabled):not(.mood-option):not(.starter-chip):not(.heat-cell):not(.habit-box):active,
 .file-label:active,
 .diary-card:active,
 .nav-link:active,
@@ -82,7 +82,6 @@ button,
 .nav-link,
 .photo-open,
 .chip,
-.sticker,
 .mood-option,
 .starter-chip,
 .card,
@@ -95,7 +94,7 @@ button,
   touch-action: manipulation;
 }
 
-button:not(.mood-option):not(.starter-chip):not(.sticker),
+button:not(.mood-option):not(.starter-chip):not(.habit-box),
 .file-label,
 .diary-card,
 .nav-link,
@@ -109,7 +108,7 @@ button:not(.mood-option):not(.starter-chip):not(.sticker),
 }
 
 @media (hover: hover) {
-  button:not(:disabled):not(.reflect-toggle):not(.text-button):not(.scrim):not(.photo-open):not(.mood-option):not(.starter-chip):not(.sticker):hover,
+  button:not(:disabled):not(.reflect-toggle):not(.text-button):not(.scrim):not(.photo-open):not(.mood-option):not(.starter-chip):not(.heat-cell):not(.habit-box):hover,
   .file-label:hover {
     transform: translateY(-2px);
   }
@@ -319,6 +318,44 @@ select {
   width: auto;
 }
 
+.close-week {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+  cursor: pointer;
+}
+
+.close-week.off {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.close-week input {
+  appearance: none;
+  width: 1.55rem;
+  height: 1.55rem;
+  margin: 0;
+  padding: 0;
+  flex: 0 0 auto;
+  border: 1.5px solid var(--sky-deep);
+  border-radius: 0.4rem;
+  background: #fff;
+}
+
+.close-week input:checked {
+  border-color: var(--sage-deep);
+  background-color: var(--sage-deep);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M3.2 8.2 6.4 11.3 12.8 4.6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 0.95rem;
+}
+
+.close-week input:disabled {
+  cursor: not-allowed;
+}
+
 .reminder-card h3 {
   margin-top: 0.15rem;
 }
@@ -334,7 +371,6 @@ textarea {
 }
 
 .chip-row,
-.sticker-tray,
 .suggestion-list,
 .stat-grid {
   display: flex;
@@ -342,43 +378,17 @@ textarea {
   gap: 0.5rem;
 }
 
-.chip,
-.sticker {
+.chip {
   background: #fff;
   color: var(--ink);
   border: 1px solid var(--line);
   padding: 0.45rem 0.8rem;
 }
 
-.chip.on,
-.sticker.on {
+.chip.on {
   background: var(--sky-soft);
   border-color: var(--sky);
   color: var(--sky-deep);
-}
-
-.sticker {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.sticker-art {
-  width: 1.7rem;
-  height: 1.7rem;
-  object-fit: contain;
-}
-
-.sticker-icon {
-  width: 1.45rem;
-  height: 1.15rem;
-}
-
-.sticker-line {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  align-items: center;
 }
 
 .help-label {
@@ -493,14 +503,7 @@ textarea {
 
 .diary-paper {
   display: block;
-  background-color: #fffaf3;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent 1.65rem,
-    rgba(123, 167, 188, 0.22) 1.65rem,
-    rgba(123, 167, 188, 0.22) calc(1.65rem + 1px)
-  );
+  background: #fffaf3;
   border: 1px solid var(--line);
   border-radius: 1rem;
   padding: 0.85rem 0.95rem 0.7rem;
@@ -512,8 +515,60 @@ textarea {
   padding: 0;
   border-radius: 0;
   resize: vertical;
-  line-height: 1.65rem;
+  line-height: 1.5;
   min-height: 6.6rem;
+}
+
+.habit-boxes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.habit-box,
+button.habit-box {
+  aspect-ratio: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.85rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 1.15rem;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.habit-box.reached,
+button.habit-box.reached {
+  background: var(--sage-soft);
+  border-color: var(--sage);
+}
+
+.habit-emoji {
+  font-size: 2.35rem;
+  line-height: 1;
+}
+
+.habit-box-title {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.habit-box-count {
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+button.habit-box:hover {
+  transform: none;
 }
 
 .diary-paper.readonly p:last-child {
@@ -663,18 +718,12 @@ textarea {
   overflow: hidden;
 }
 
-.diary-fallback img,
-.diary-card .sticker-art {
+.diary-fallback img {
   width: 100%;
   height: 100%;
   object-fit: contain;
   background: transparent;
   aspect-ratio: auto;
-}
-
-.diary-card .sticker-art {
-  width: 1.7rem;
-  height: 1.7rem;
 }
 
 .stat {
@@ -698,6 +747,91 @@ textarea {
   height: 100%;
   width: 100%;
   background: var(--sage);
+}
+
+.heat-months-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.heat-month-row {
+  display: grid;
+  grid-template-columns: 2.4rem 1fr;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+.heat-month-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.heat-week-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.heat-cell,
+button.heat-cell {
+  width: 1.35rem;
+  height: 1.35rem;
+  min-width: 1.35rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: #fff;
+  color: inherit;
+  font-weight: 400;
+}
+
+button.heat-cell:hover {
+  transform: none;
+}
+
+.heat-cell.complete {
+  background: #6f9a6f;
+  border-color: #5d7a5d;
+}
+
+.heat-cell.partial {
+  background: #e6c35c;
+  border-color: #c9a43a;
+}
+
+.heat-cell.none {
+  background: #fff;
+}
+
+.heat-cell.today,
+.heat-cell.active {
+  outline: 1.5px solid var(--sky-deep);
+  outline-offset: 1px;
+}
+
+.heat-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.heat-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.heat-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
 .bottom-nav {
@@ -904,8 +1038,7 @@ textarea {
   .diary-card,
   .nav-link,
   .photo-open,
-  .chip,
-  .sticker {
+  .chip {
     transition: none;
   }
 
@@ -915,8 +1048,7 @@ textarea {
   .nav-link:active,
   .photo-open:active,
   .mood-option:active,
-  .starter-chip:active,
-  .sticker:active {
+  .starter-chip:active {
     transform: none;
     filter: brightness(0.96);
   }
@@ -937,6 +1069,12 @@ textarea {
   .lightbox-photo,
   .sheet {
     cursor: default;
+  }
+}
+
+@media (min-width: 641px) {
+  .habit-boxes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

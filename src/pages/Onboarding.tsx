@@ -277,7 +277,7 @@ export function Onboarding() {
             <li>Answer a few questions so later suggestions can fit you.</li>
             <li>Fill in your life goals, five-year picture, and this year.</li>
             <li>Choose up to five habits. Three is the suggested number.</li>
-            <li>Each week, track progress with photos, stickers, and notes.</li>
+            <li>Each week, track progress with photos and notes.</li>
           </ul>
           <button type="button" onClick={() => go('profile')}>
             Begin the questionnaire

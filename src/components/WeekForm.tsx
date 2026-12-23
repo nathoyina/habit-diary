@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { stickerById, STICKERS } from '../data/stickers'
+import { motion, useReducedMotion } from 'motion/react'
 import { useDiary } from '../context/DiaryContext'
+import { habitEmoji } from '../lib/habitEmoji'
 import { springs } from '../lib/motion'
 import { formatWeekRange } from '../lib/week'
 import type { Habit, WeekMood, WeeklyEntry } from '../types'
 import { PhotoLightbox } from './PhotoLightbox'
 import { ReflectionWriter } from './ReflectionWriter'
 import { RiseItem, Stagger } from './Rise'
-import { StickerMark } from './StickerMark'
 
 interface WeekFormProps {
   week: WeeklyEntry
@@ -36,21 +35,9 @@ function mergeWeekDraft(current: WeeklyEntry, week: WeeklyEntry): WeeklyEntry {
   }
 }
 
-function missingFields(week: WeeklyEntry, habits: Habit[]): string[] {
-  const missing: string[] = []
-  for (const habit of habits) {
-    if (week.habitProgress[habit.id]?.count == null) {
-      missing.push(`Log progress for “${habit.title}”`)
-    }
-  }
-  if (week.photoIds.length === 0 && week.stickers.length === 0) {
-    missing.push('Add at least one photo or sticker')
-  }
-  if (!week.mood) missing.push('Pick how this week felt')
-  if (!week.wentWell.trim()) missing.push('Write what went well')
-  if (!week.wasHard.trim()) missing.push('Write what was hard')
-  if (!week.connection.trim()) missing.push('Write how this week connected to your goals')
-  return missing
+function missingFields(week: WeeklyEntry): string[] {
+  if (!week.mood) return ['Pick how this week felt']
+  return []
 }
 
 export function WeekForm({ week, habits, readOnly = false }: WeekFormProps) {
@@ -67,7 +54,7 @@ export function WeekForm({ week, habits, readOnly = false }: WeekFormProps) {
     setDraft((current) => mergeWeekDraft(current, week))
   }, [week])
 
-  const missing = useMemo(() => missingFields(draft, habits), [draft, habits])
+  const missing = useMemo(() => missingFields(draft), [draft])
   const locked = readOnly || draft.completed
 
   async function persist(next: WeeklyEntry) {
@@ -99,17 +86,10 @@ export function WeekForm({ week, habits, readOnly = false }: WeekFormProps) {
     })
   }
 
-  function setMeasurement(habitId: string, measurementValue: string, save: boolean) {
-    const current = draft.habitProgress[habitId] ?? { count: null }
-    const next = {
-      ...draft,
-      habitProgress: {
-        ...draft.habitProgress,
-        [habitId]: { ...current, measurementValue },
-      },
-    }
-    setDraft(next)
-    if (save) void persist(next)
+  function tapHabit(habit: Habit) {
+    const current = draftRef.current.habitProgress[habit.id]?.count ?? 0
+    const next = current >= habit.weeklyTarget ? 0 : current + 1
+    setCount(habit.id, next)
   }
 
   async function onPhoto(fileList: FileList | null) {
@@ -145,82 +125,38 @@ export function WeekForm({ week, habits, readOnly = false }: WeekFormProps) {
       </RiseItem>
 
       <RiseItem className="stack">
-        <h3>Habit progress</h3>
-        <Stagger className="stack">
+        <h3>Habits</h3>
+        <Stagger className="habit-boxes">
           {habits.map((habit) => {
             const log = draft.habitProgress[habit.id] ?? { count: null }
-            const reached =
-              log.count != null && log.count >= habit.weeklyTarget
+            const count = log.count ?? 0
+            const reached = log.count != null && log.count >= habit.weeklyTarget
+            const emoji = habitEmoji(habit.title)
             return (
-              <motion.article
+              <motion.button
                 key={habit.id}
-                className={reached ? 'card habit-log reached' : 'card habit-log'}
+                type="button"
+                className={reached ? 'habit-box reached' : 'habit-box'}
+                disabled={locked}
+                aria-pressed={reached}
+                aria-label={`${habit.title}. ${count} of ${habit.weeklyTarget}`}
                 variants={{
                   hidden: { opacity: 0, y: 18 },
                   show: { opacity: 1, y: 0 },
                 }}
                 transition={reduce ? { duration: 0 } : springs.flow}
                 whileHover={reduce || locked ? undefined : { y: -3 }}
+                whileTap={reduce || locked ? undefined : { scale: 0.96 }}
+                onClick={() => tapHabit(habit)}
               >
-                <div className="card-head">
-                  <h3>{habit.title}</h3>
-                  <span className="muted">
-                    {log.count ?? '–'} / {habit.weeklyTarget}
-                  </span>
-                </div>
-                <p className="muted">{habit.why}</p>
-                <div className="stepper">
-                  <button
-                    type="button"
-                    className="secondary"
-                    disabled={locked || (log.count ?? 0) <= 0}
-                    onClick={() => setCount(habit.id, Math.max(0, (log.count ?? 0) - 1))}
-                  >
-                    –
-                  </button>
-                  <AnimatePresence mode="popLayout" initial={false}>
-                    <motion.strong
-                      key={log.count ?? 'none'}
-                      initial={reduce ? false : { opacity: 0, y: 8, scale: 0.92 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.92 }}
-                      transition={reduce ? { duration: 0 } : springs.land}
-                    >
-                      {log.count ?? 'Not logged'}
-                    </motion.strong>
-                  </AnimatePresence>
-                  <button
-                    type="button"
-                    className="secondary"
-                    disabled={locked}
-                    onClick={() => setCount(habit.id, (log.count ?? 0) + 1)}
-                  >
-                    +
-                  </button>
-                  {!locked && log.count == null ? (
-                    <button type="button" className="text-button" onClick={() => setCount(habit.id, 0)}>
-                      Log zero
-                    </button>
-                  ) : null}
-                </div>
-                {habit.measurement ? (
-                  <label>
-                    {habit.measurement.label}
-                    {habit.measurement.unit ? ` (${habit.measurement.unit})` : ''}
-                    <input
-                      value={log.measurementValue ?? ''}
-                      disabled={locked}
-                      onChange={(event) =>
-                        setMeasurement(habit.id, event.target.value, false)
-                      }
-                      onBlur={(event) =>
-                        setMeasurement(habit.id, event.target.value, true)
-                      }
-                      placeholder={habit.measurement.target || 'Optional note'}
-                    />
-                  </label>
-                ) : null}
-              </motion.article>
+                <span className="habit-emoji" aria-hidden="true">
+                  {emoji}
+                </span>
+                <span className="habit-box-title">{habit.title}</span>
+                <span className="habit-box-count">
+                  {log.count ?? 0}/{habit.weeklyTarget}
+                </span>
+              </motion.button>
             )
           })}
         </Stagger>
@@ -276,53 +212,6 @@ export function WeekForm({ week, habits, readOnly = false }: WeekFormProps) {
         {photoError ? <p className="error">{photoError}</p> : null}
       </RiseItem>
 
-      <RiseItem className="stack">
-        <h3>Stickers</h3>
-        <div className="sticker-tray">
-          {STICKERS.map((sticker, index) => {
-            const on = draft.stickers.includes(sticker.id)
-            return (
-              <motion.button
-                key={sticker.id}
-                type="button"
-                className={on ? 'sticker on' : 'sticker'}
-                disabled={locked}
-                aria-pressed={on}
-                initial={reduce ? false : { opacity: 0, y: 8 }}
-                animate={{
-                  opacity: 1,
-                  y: 0,
-                  scale: on ? 1.04 : 1,
-                }}
-                transition={
-                  reduce
-                    ? { duration: 0 }
-                    : { ...springs.land, delay: index * 0.03 }
-                }
-                whileTap={reduce || locked ? undefined : { scale: 0.94 }}
-                onClick={() => {
-                  const stickers = on
-                    ? draft.stickers.filter((id) => id !== sticker.id)
-                    : [...draft.stickers, sticker.id]
-                  void persist({ ...draft, stickers })
-                }}
-              >
-                <StickerMark sticker={sticker} />
-                {sticker.label}
-              </motion.button>
-            )
-          })}
-        </div>
-        {locked && draft.stickers.length > 0 ? (
-          <p className="sticker-line">
-            {draft.stickers.map((id) => {
-              const sticker = stickerById(id)
-              return sticker ? <StickerMark key={id} sticker={sticker} /> : null
-            })}
-          </p>
-        ) : null}
-      </RiseItem>
-
       <RiseItem>
         <ReflectionWriter
           week={draft}
@@ -334,33 +223,30 @@ export function WeekForm({ week, habits, readOnly = false }: WeekFormProps) {
         />
       </RiseItem>
 
-      {!locked ? (
-        <RiseItem className="card">
-          {missing.length > 0 ? (
-            <>
-              <p>Finish these before closing the week:</p>
-              <ul className="plain-list">
-                {missing.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <p>This page is ready. Closing the week saves it to your diary.</p>
-          )}
-          <button
-            type="button"
-            disabled={missing.length > 0 || saving}
-            onClick={() => void completeWeek()}
-          >
-            {saving ? 'Saving…' : 'Close this week'}
-          </button>
-        </RiseItem>
-      ) : (
-        <RiseItem>
+      <RiseItem className="card">
+        {!locked && missing.length > 0 ? (
+          <p>Pick how this week felt before closing it.</p>
+        ) : !locked ? (
+          <p>Tick the box to save this week to your diary.</p>
+        ) : (
           <p className="muted">This week is closed and saved in your diary.</p>
-        </RiseItem>
-      )}
+        )}
+        <label
+          className={
+            locked || missing.length > 0 || saving ? 'close-week off' : 'close-week'
+          }
+        >
+          <input
+            type="checkbox"
+            checked={draft.completed}
+            disabled={locked || missing.length > 0 || saving}
+            onChange={(event) => {
+              if (event.target.checked) void completeWeek()
+            }}
+          />
+          {saving ? 'Saving…' : 'Close this week'}
+        </label>
+      </RiseItem>
       <PhotoLightbox src={lightbox} onClose={() => setLightbox(null)} />
     </Stagger>
   )

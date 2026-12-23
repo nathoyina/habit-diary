@@ -1,6 +1,6 @@
 # drift
 
-A calm daily habit diary. It starts with a reflection on life goals, the next five years, and this year, then turns that into a few weekly habits. Each week you track progress with photos, stickers, and notes.
+A calm daily habit diary. It starts with a reflection on life goals, the next five years, and this year, then turns that into a few weekly habits. Each week you track progress with photos and notes.
 
 Everything stays in this browser. There are no accounts.
 
