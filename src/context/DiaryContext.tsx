@@ -147,15 +147,9 @@ export function DiaryProvider({ children }: { children: ReactNode }) {
     async (reminder: ReminderSettings) => {
       const updated = await db.meta.update('meta', { reminder })
       if (!updated) {
-        const vision = await db.vision.get('current')
-        const visionComplete = Boolean(
-          vision?.lifeGoals.trim() &&
-            vision?.fiveYearGoals.trim() &&
-            vision?.yearGoals.trim(),
-        )
         await db.meta.put({
           id: 'meta',
-          onboardingComplete: visionComplete,
+          onboardingComplete: false,
           reminder,
         })
       }

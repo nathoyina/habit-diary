@@ -360,6 +360,25 @@ select {
   margin-top: 0.15rem;
 }
 
+.home-screen-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  background: var(--sky-soft);
+  border-radius: 0.9rem;
+  padding: 0.9rem 0.95rem;
+}
+
+.home-screen-guide h3 {
+  font-size: 1.15rem;
+}
+
+.home-screen-guide .plain-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
 textarea {
   resize: vertical;
 }

@@ -83,6 +83,53 @@ export function notificationsSupported(): boolean {
   return typeof window !== 'undefined' && 'Notification' in window
 }
 
+export function isAppleMobile(): boolean {
+  if (typeof navigator === 'undefined') return false
+  const ua = navigator.userAgent
+  if (/iPhone|iPad|iPod/.test(ua)) return true
+  return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1
+}
+
+export function isHomeScreenApp(): boolean {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') {
+    return false
+  }
+  const standalone = window.matchMedia('(display-mode: standalone)').matches
+  const iosStandalone =
+    'standalone' in navigator &&
+    Boolean((navigator as Navigator & { standalone?: boolean }).standalone)
+  return standalone || iosStandalone
+}
+
+export type NotificationAccess =
+  | 'available'
+  | 'needs-home-screen'
+  | 'ios-too-old'
+  | 'unsupported'
+
+export function notificationAccess(): NotificationAccess {
+  if (notificationsSupported()) return 'available'
+  if (isAppleMobile()) {
+    return isHomeScreenApp() ? 'ios-too-old' : 'needs-home-screen'
+  }
+  return 'unsupported'
+}
+
+export function notificationAccessMessage(
+  access: NotificationAccess = notificationAccess(),
+): string {
+  if (access === 'needs-home-screen') {
+    return 'Add drift to the Home Screen, then open it from that icon to allow notifications.'
+  }
+  if (access === 'ios-too-old') {
+    return 'This Home Screen app needs iOS 16.4 or later for notifications. Use the calendar file if you still want an alert.'
+  }
+  if (access === 'unsupported') {
+    return 'This browser cannot show notifications. Use the calendar file if you still want an alert.'
+  }
+  return 'Notifications are blocked in this browser.'
+}
+
 export async function registerReminderWorker(): Promise<ServiceWorkerRegistration | null> {
   if (!('serviceWorker' in navigator)) return null
   try {
@@ -134,6 +181,11 @@ export async function persistReminder(
   if (!draft.enabled) {
     await saveReminder(draft)
     return notificationsSupported() ? Notification.permission : 'unsupported'
+  }
+
+  if (!notificationsSupported()) {
+    await saveReminder({ ...draft, enabled: true })
+    return 'unsupported'
   }
 
   const permission = await requestReminderPermission()
