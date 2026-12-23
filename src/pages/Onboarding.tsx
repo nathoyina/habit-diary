@@ -9,7 +9,13 @@ import { HelpMeThink } from '../components/HelpMeThink'
 import { Illustration } from '../components/Illustration'
 import { ReminderSettings } from '../components/ReminderSettings'
 import { useDiary } from '../context/DiaryContext'
-import { persistReminder, reminderFromMeta } from '../lib/reminders'
+import {
+  continuedInSafari,
+  needsHomeScreenSetup,
+  persistReminder,
+  reminderFromMeta,
+  rememberSafariContinue,
+} from '../lib/reminders'
 import { scrollPageToTop } from '../lib/scroll'
 import type { ReminderSettings as ReminderSettingsType } from '../types'
 import {
@@ -91,6 +97,7 @@ export function Onboarding() {
   const [suggestionNote, setSuggestionNote] = useState('')
   const [saving, setSaving] = useState(false)
   const [direction, setDirection] = useState(1)
+  const [continueInSafari, setContinueInSafari] = useState(continuedInSafari)
   const reduce = useReducedMotion()
 
   useLayoutEffect(() => {
@@ -127,6 +134,43 @@ export function Onboarding() {
 
   if (meta.onboardingComplete && visionComplete) {
     return <Navigate to="/" replace />
+  }
+
+  if (needsHomeScreenSetup() && !continueInSafari) {
+    return (
+      <div className="onboarding">
+        <header className="onboarding-top">
+          <BrandMark compact />
+        </header>
+        <section className="stack">
+          <h1>Add to Home Screen</h1>
+          <p className="muted">
+            On iPhone and iPad, pages and reminders stay with the Home Screen
+            app.
+          </p>
+          <div className="home-screen-guide">
+            <p className="muted">
+              If this opened in another app, open it in Safari first.
+            </p>
+            <ol className="plain-list">
+              <li>Tap Share.</li>
+              <li>Tap Add to Home Screen, then Add.</li>
+              <li>Open drift from the new icon.</li>
+            </ol>
+          </div>
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => {
+              rememberSafariContinue()
+              setContinueInSafari(true)
+            }}
+          >
+            Continue in Safari
+          </button>
+        </section>
+      </div>
+    )
   }
 
   const stepIndex = STEPS.indexOf(step)

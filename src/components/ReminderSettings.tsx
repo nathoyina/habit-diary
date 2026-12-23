@@ -5,6 +5,7 @@ import { useDiary } from '../context/DiaryContext'
 import {
   downloadCalendarReminder,
   nextReminderAt,
+  needsHomeScreenSetup,
   notificationAccess,
   notificationAccessMessage,
   notificationsSupported,
@@ -108,9 +109,9 @@ export function ReminderSettings({
         <h3>Choose a day and time</h3>
       </div>
       <p className="muted">
-        A web notification can arrive while drift is open. On iPhone and iPad,
-        add drift to the Home Screen first, then open it from that icon. If the
-        app is fully closed, a calendar reminder is more reliable.
+        {needsHomeScreenSetup()
+          ? 'Safari cannot send this reminder. Add it to your calendar if you want an alert.'
+          : 'A notification can arrive while drift is open. If the app is closed, a calendar reminder is more reliable.'}
       </p>
 
       <label className="toggle-row">
