@@ -2,6 +2,7 @@ import { MotionConfig } from 'motion/react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { BrandMark } from './components/BrandMark'
 import { Layout } from './components/Layout'
+import { ScrollToTop } from './components/ScrollToTop'
 import { DiaryProvider, useDiary } from './context/DiaryContext'
 import { Diary } from './pages/Diary'
 import { Onboarding } from './pages/Onboarding'
@@ -51,6 +52,7 @@ export default function App() {
     <DiaryProvider>
       <MotionConfig reducedMotion="user">
         <BrowserRouter>
+          <ScrollToTop />
           <Gate />
         </BrowserRouter>
       </MotionConfig>
