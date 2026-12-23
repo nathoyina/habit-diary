@@ -1,9 +1,12 @@
 import { useMemo, useState } from 'react'
 import { ChipGroup } from './ChipGroup'
+import { NotificationAccessNote } from './NotificationAccessNote'
 import { useDiary } from '../context/DiaryContext'
 import {
   downloadCalendarReminder,
   nextReminderAt,
+  notificationAccess,
+  notificationAccessMessage,
   notificationsSupported,
   persistReminder,
   registerReminderWorker,
@@ -69,8 +72,11 @@ export function ReminderSettings({
     try {
       const permission = await persistReminder(draft, saveReminder)
       if (draft.enabled && permission !== 'granted') {
+        const access = notificationAccess()
         setStatus(
-          'Reminder saved. This browser blocked notifications, so use the calendar file if you still want an alert.',
+          access === 'available'
+            ? 'Reminder saved. This browser blocked notifications, so use the calendar file if you still want an alert.'
+            : `Reminder saved. ${notificationAccessMessage(access)}`,
         )
         return
       }
@@ -82,6 +88,10 @@ export function ReminderSettings({
 
   async function onTest() {
     await registerReminderWorker()
+    if (!notificationsSupported()) {
+      setStatus(notificationAccessMessage())
+      return
+    }
     const permission = await requestReminderPermission()
     if (permission !== 'granted') {
       setStatus('Notifications are blocked in this browser.')
@@ -98,9 +108,9 @@ export function ReminderSettings({
         <h3>Choose a day and time</h3>
       </div>
       <p className="muted">
-        A web app can notify you at that time while drift is open, or installed
-        on some phones. If the app is fully closed, the browser cannot reliably
-        wake it. A calendar reminder still works in that case.
+        A web notification can arrive while drift is open. On iPhone and iPad,
+        add drift to the Home Screen first, then open it from that icon. If the
+        app is fully closed, a calendar reminder is more reliable.
       </p>
 
       <label className="toggle-row">
@@ -139,9 +149,7 @@ export function ReminderSettings({
         <p className="muted">Next reminder: {nextLabel}</p>
       ) : null}
 
-      {!notificationsSupported() ? (
-        <p className="muted">This browser does not support notifications.</p>
-      ) : null}
+      <NotificationAccessNote />
 
       <div className="row-actions wrap">
         {hideSave ? null : (
