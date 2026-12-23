@@ -571,6 +571,51 @@ button.habit-box:hover {
   transform: none;
 }
 
+.goal-water {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.85rem 0.7rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1.15rem;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.goal-water-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background:
+    linear-gradient(180deg, rgba(154, 184, 154, 0.28), rgba(93, 122, 93, 0.42));
+  pointer-events: none;
+}
+
+.goal-water-fill::before {
+  content: '';
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: -0.45rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: rgba(154, 184, 154, 0.45);
+}
+
+.goal-water .habit-emoji,
+.goal-water .habit-box-title {
+  position: relative;
+  z-index: 1;
+}
+
 .diary-paper.readonly p:last-child {
   white-space: pre-wrap;
 }
@@ -733,20 +778,6 @@ button.habit-box:hover {
 
 .stat-grid .card {
   flex: 1 1 140px;
-}
-
-.bar {
-  height: 0.55rem;
-  background: var(--paper-deep);
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.bar span {
-  display: block;
-  height: 100%;
-  width: 100%;
-  background: var(--sage);
 }
 
 .heat-months-list {

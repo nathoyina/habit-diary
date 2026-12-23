@@ -3,14 +3,16 @@ import { BrandIcon } from '../components/BrandIcons'
 import { RiseItem, Stagger } from '../components/Rise'
 import { WeekHeatmap } from '../components/WeekHeatmap'
 import { useDiary } from '../context/DiaryContext'
+import { habitEmoji } from '../lib/habitEmoji'
 import { springs } from '../lib/motion'
-import { formatWeekRange } from '../lib/week'
+import { getWeekId } from '../lib/week'
 
 export function Progress() {
   const { habits, weeks } = useDiary()
   const reduce = useReducedMotion()
   const closed = weeks.filter((week) => week.completed)
   const open = weeks.filter((week) => !week.completed)
+  const currentWeek = weeks.find((week) => week.id === getWeekId())
 
   return (
     <Stagger className="stack">
@@ -33,76 +35,42 @@ export function Progress() {
         <article className="card">
           <p className="eyebrow">Weeks kept</p>
           <p className="stat">{closed.length}</p>
+          <p className="muted">Weeks you closed and saved.</p>
         </article>
         <article className="card">
           <p className="eyebrow">Open pages</p>
           <p className="stat">{open.length}</p>
+          <p className="muted">Weeks still waiting to be closed.</p>
         </article>
       </RiseItem>
 
-      {habits.map((habit) => {
-        const logged = closed.filter(
-          (week) => week.habitProgress[habit.id]?.count != null,
-        )
-        const reached = logged.filter(
-          (week) => (week.habitProgress[habit.id]?.count ?? 0) >= habit.weeklyTarget,
-        )
-        const rate =
-          logged.length === 0 ? 0 : Math.round((reached.length / logged.length) * 100)
-        const measurements = [...closed]
-          .reverse()
-          .map((week) => ({
-            weekId: week.id,
-            value: week.habitProgress[habit.id]?.measurementValue?.trim(),
-          }))
-          .filter((entry) => entry.value)
-
-        return (
-          <RiseItem key={habit.id}>
-            <motion.article
-              className="card stack"
-              whileHover={reduce ? undefined : { y: -3 }}
+      <RiseItem className="habit-boxes">
+        {habits.map((habit) => {
+          const count = currentWeek?.habitProgress[habit.id]?.count ?? 0
+          const fill = Math.min(1, Math.max(0, count / habit.weeklyTarget))
+          return (
+            <article
+              key={habit.id}
+              className="goal-water"
+              aria-label={`${habit.title}. ${count} of ${habit.weeklyTarget} this week`}
             >
-              <h3>{habit.title}</h3>
-              <p className="muted">{habit.why}</p>
-              <p>
-                Reached the weekly target in {reached.length} of {logged.length} closed
-                weeks ({rate}%).
-              </p>
-              <div className="bar" aria-hidden="true">
+              {fill > 0 ? (
                 <motion.span
-                  initial={reduce ? false : { scaleX: 0 }}
-                  animate={{ scaleX: rate / 100 }}
-                  transition={reduce ? { duration: 0 } : springs.land}
-                  style={{ transformOrigin: 'left center', width: '100%' }}
+                  className="goal-water-fill"
+                  aria-hidden="true"
+                  initial={reduce ? false : { height: 0 }}
+                  animate={{ height: `${fill * 100}%` }}
+                  transition={reduce ? { duration: 0 } : springs.flow}
                 />
-              </div>
-              {habit.measurement ? (
-                <div>
-                  <p>
-                    <strong>{habit.measurement.label}</strong>
-                    {habit.measurement.target
-                      ? ` · watching ${habit.measurement.target}${habit.measurement.unit ? ` ${habit.measurement.unit}` : ''}`
-                      : ''}
-                  </p>
-                  {measurements.length === 0 ? (
-                    <p className="muted">No side measurements logged yet.</p>
-                  ) : (
-                    <ul className="plain-list">
-                      {measurements.map((entry) => (
-                        <li key={entry.weekId}>
-                          {formatWeekRange(entry.weekId)}: {entry.value}
-                          {habit.measurement?.unit ? ` ${habit.measurement.unit}` : ''}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
               ) : null}
-            </motion.article>
-          </RiseItem>
-        )
-      })}
+              <span className="habit-emoji" aria-hidden="true">
+                {habitEmoji(habit.title)}
+              </span>
+              <h3 className="habit-box-title">{habit.title}</h3>
+            </article>
+          )
+        })}
+      </RiseItem>
     </Stagger>
   )
 }
