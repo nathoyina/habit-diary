@@ -167,7 +167,7 @@ export function Onboarding() {
               setContinueInSafari(true)
             }}
           >
-            Continue in Safari
+            Skip
           </button>
         </section>
       </div>
