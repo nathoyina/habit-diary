@@ -153,6 +153,7 @@ export function Onboarding() {
               If this opened in another app, open it in Safari first.
             </p>
             <ol className="plain-list">
+              <li>Tap the 3 lines at the left of the search bar.</li>
               <li>Tap Share.</li>
               <li>Tap Add to Home Screen, then Add.</li>
               <li>Open drift from the new icon.</li>
