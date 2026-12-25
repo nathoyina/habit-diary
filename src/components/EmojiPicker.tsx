@@ -1,4 +1,4 @@
-import { HABIT_EMOJI_CHOICES, firstEmoji } from '../lib/habitEmoji'
+import { HABIT_EMOJI_CHOICES } from '../lib/habitEmoji'
 
 interface EmojiPickerProps {
   value: string
@@ -26,18 +26,6 @@ export function EmojiPicker({ value, onChange }: EmojiPickerProps) {
           )
         })}
       </div>
-      <label>
-        Or type one
-        <input
-          value={value}
-          onChange={(event) => {
-            const next = firstEmoji(event.target.value)
-            if (next) onChange(next)
-          }}
-          placeholder="⭐"
-          maxLength={8}
-        />
-      </label>
     </div>
   )
 }
