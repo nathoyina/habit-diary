@@ -45,9 +45,3 @@ export function habitEmoji(title: string): string {
 export function habitEmojiFor(habit: { title: string; emoji?: string }): string {
   return habit.emoji?.trim() || habitEmoji(habit.title)
 }
-
-export function firstEmoji(value: string): string {
-  const trimmed = value.trim()
-  if (!trimmed) return ''
-  return [...trimmed][0] ?? ''
-}
