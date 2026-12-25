@@ -251,7 +251,11 @@ export function Onboarding() {
 
   function cleanedHabits() {
     return habits
-      .map((habit) => ({ ...habit, title: habit.title.trim() }))
+      .map((habit) => ({
+        ...habit,
+        title: habit.title.trim(),
+        weeklyTarget: Math.max(1, Math.min(7, Math.round(habit.weeklyTarget) || 1)),
+      }))
       .filter((habit) => habit.title)
   }
 

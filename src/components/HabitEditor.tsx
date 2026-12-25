@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { EmojiPicker } from './EmojiPicker'
 import { habitEmoji } from '../lib/habitEmoji'
 import { looksLikeOutcome, outcomeNudge } from '../lib/outcome'
@@ -7,6 +8,46 @@ import { MAX_HABITS } from '../types'
 interface HabitEditorProps {
   habits: HabitDraft[]
   onChange: (habits: HabitDraft[]) => void
+}
+
+function clampWeeklyTarget(value: number): number {
+  if (!Number.isFinite(value)) return 1
+  return Math.max(1, Math.min(7, Math.round(value)))
+}
+
+function WeeklyTargetField({
+  value,
+  onChange,
+}: {
+  value: number
+  onChange: (value: number) => void
+}) {
+  const [draft, setDraft] = useState<string | null>(null)
+  const text = draft ?? String(value)
+
+  return (
+    <input
+      type="number"
+      min={1}
+      max={7}
+      inputMode="numeric"
+      value={text}
+      onChange={(event) => {
+        const nextText = event.target.value
+        setDraft(nextText)
+        if (nextText === '') return
+        const parsed = Number(nextText)
+        if (Number.isInteger(parsed) && parsed >= 1 && parsed <= 7) {
+          onChange(parsed)
+        }
+      }}
+      onBlur={() => {
+        const next = text.trim() === '' ? 1 : clampWeeklyTarget(Number(text))
+        setDraft(null)
+        onChange(next)
+      }}
+    />
+  )
 }
 
 export function HabitEditor({ habits, onChange }: HabitEditorProps) {
@@ -76,16 +117,9 @@ export function HabitEditor({ habits, onChange }: HabitEditorProps) {
             ) : null}
             <label>
               Times per week
-              <input
-                type="number"
-                min={1}
-                max={7}
+              <WeeklyTargetField
                 value={habit.weeklyTarget}
-                onChange={(event) =>
-                  update(habit.id, {
-                    weeklyTarget: Number(event.target.value) || 1,
-                  })
-                }
+                onChange={(weeklyTarget) => update(habit.id, { weeklyTarget })}
               />
             </label>
             <label>
